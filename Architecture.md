@@ -26,6 +26,7 @@ vclogg-core          vclogg-data
 └─ cancellation      └─ state DTO / path_codec
 ```
 
+- macOS 窗口红绿灯由独立 `macos_window_controls` 平台适配模块使用 `objc2` 持有，标准 NSButton 的绘制与命中仍交给 AppKit；GPUI 的窗口委托、关闭回调与原生全屏路径保持不变。容器以 NSView 同级覆盖形式固定在内容区左上角，原生窗口生命周期通知同步位置和能力；不读取隐藏系统按钮的禁用状态，不保留全屏过渡禁用标记。模块禁止废弃 API，普通窗口及全屏的菜单区域由应用标题栏保留。
 - `vclogg-core` 负责文件读取、行索引建立、搜索执行与结果集合运算；`result_set` 独立维护压缩行集合、集合拼接、位置区间和稳定源行映射。core 不依赖 GPUI，也不包含持久化或界面状态。
 - `vclogg-data` 负责 SQLite 持久化、缓存生命周期和可恢复状态的存取；它不依赖 GPUI，也不决定界面如何呈现这些状态。
 - `vclogg-app` 是应用外壳和界面呈现所有者，对外构建 `vclogg2`；用户高亮、选择、选词、字号、行高、换行、标记与交互状态都在这一层组合，普通日志帧在 UI 线程同步调用 core 读取一屏预览；实际文件访问与校验仍由 core 实现。
