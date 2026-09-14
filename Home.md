@@ -27,6 +27,8 @@ VCLogg2 是使用 **Rust、GPUI 与 GPUI Component** 构建的跨平台原生桌
 
 ### 使用与交互
 
+- [AI 日志分析](https://github.com/zhaiyanqi/vclogg2/wiki/AI-Analysis)：模型连接、Skills、本地会话及日志操作。
+
 - [界面导览](https://github.com/zhaiyanqi/vclogg2/wiki/Interface)、[交互操作](https://github.com/zhaiyanqi/vclogg2/wiki/Interaction)、[键盘快捷键](https://github.com/zhaiyanqi/vclogg2/wiki/Keyboard-Shortcuts)。
 - [搜索与过滤](https://github.com/zhaiyanqi/vclogg2/wiki/Search-and-Filters)、[动态日志](https://github.com/zhaiyanqi/vclogg2/wiki/Live-Logs)、[结果导出](https://github.com/zhaiyanqi/vclogg2/wiki/Result-Export)。
 - [标记与高亮](https://github.com/zhaiyanqi/vclogg2/wiki/Marks-and-Highlighting)、[行内文字标记](https://github.com/zhaiyanqi/vclogg2/wiki/Row-Tags)。

@@ -16,11 +16,13 @@
 
 ## 阅读外观
 
+“视图 → 横向滚动条”默认开启，修改后立即同步所有窗口并持久化。关闭后，正文和各搜索结果区域隐藏横向滚动条及其占位，搜索栏上方改用与底部一致的渐变阴影，不再显示分栏横线；仍可拖动调整搜索面板高度，未换行内容仍支持横向滚轮。
+
 主题支持跟随系统、晨雾浅色和深海夜色。日志字体下拉枚举当前机器可用字体并支持搜索；某字体在其他机器缺失时，保存的名字仍保留，绘制使用可用回退字体。
 
 日志正文、行号和结果共用日志字体设置。行号列有独立宽度、文字/背景颜色和分隔线设置。高亮和选择的更细样式在“高亮 → 高亮配置”中修改。
 
-搜索工具栏与主搜索输入框的**高度和字号独立配置**。增大字号后，实际控件高度至少要容纳一行文字、内边距与边框，因此显示高度可能高于请求的最小值。
+搜索工具栏与主搜索输入框**共用控件高度，字号独立配置**。控件默认高 36px，与文件标签等高；工具栏默认总高 40px，上下各留白 2px，底部使用渐变阴影。已保存的工具栏高度继续生效，旧配置中的独立搜索框高度不再使用。任一组字号增大后，全部控件统一加高，以容纳一行文字、内边距与边框。
 
 ## 默认值速查
 
@@ -29,8 +31,8 @@
 | 语言 / 主题 | 中文 / 晨雾浅色 |
 | 日志字体 / 字号 / 额外行距 | Consolas / 13 px / 6 px |
 | 行号 | 默认显示，列宽 60 px |
-| 工具栏高度 / 字号 | 28 px / 13 px |
-| 主搜索输入高度 / 字号 | 28 px / 13 px |
+| 工具栏控件高度 / 字号 | 36 px / 13 px |
+| 主搜索输入高度 / 字号 | 跟随工具栏控件 / 13 px |
 | 最大搜索结果数 | 0，不限制，每文件独立应用 |
 | 正则 / 区分大小写 | 均关闭 |
 | 已提交搜索匹配高亮 | 开启 |
@@ -47,3 +49,10 @@
 
 
 源码依据：[settings_dialog.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/settings_dialog.rs) · [state_store.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/state_store.rs) · [app_icon.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/app_icon.rs) · [notifications.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/notifications.rs)。
+
+
+## AI 模型与 Skills
+
+AI 面板顶部的设置入口管理多个模型配置，支持 OpenAI 兼容和 Anthropic 协议、API 根地址、遮罩密钥、模型名称、输出长度及连接测试。配置使用应用数据目录内的独立本地文件；测试连接不包含日志。Skills 从本地目录导入，可查看、刷新、启用、禁用和移除，会话底部单独选择本轮启用项。
+
+会话保存在本地数据库，按完整消息及工具结果恢复；未完成任务标记为中断，不自动执行。详细使用和保存边界参见 [AI 日志分析](https://github.com/zhaiyanqi/vclogg2/wiki/AI-Analysis)。

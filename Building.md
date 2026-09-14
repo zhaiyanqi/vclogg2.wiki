@@ -36,6 +36,8 @@ powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
 
 ## macOS
 
+macOS 构建会将 `crates/vclogg-app/resources/macos/Info.plist` 的中英文语言声明嵌入可执行文件，发行打包复用同一模板；无需额外工具或构建参数。系统窗口菜单在启动时读取已保存的应用语言，切换后需保存并重启。
+
 安装 Xcode 与 Command Line Tools。以下配置示例假定 Xcode 位于标准位置：
 
 ```bash
@@ -107,3 +109,72 @@ cargo test --workspace --locked
 
 
 源码依据：[rust-toolchain.toml](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/rust-toolchain.toml) · [build-debug.sh](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/scripts/build-debug.sh) · [build-release.sh](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/scripts/build-release.sh) · [check.sh](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/scripts/check.sh) · [ci.yml](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/.github/workflows/ci.yml)。
+
+
+## 云端过滤器服务端
+
+服务端在同一源码仓库的 `server/` 下，使用独立 `go.mod` 与 `pnpm-lock.yaml`；无需 Rust/GPUI 或桌面平台库。需要 Go 1.24+、Node.js 22.12+（CI 使用 24）、pnpm 11.9.0、tar，以及 macOS/Linux 的 zip。
+
+macOS（已安装 Homebrew）：
+
+```bash
+brew install go node@24 zip
+export PATH="$(brew --prefix node@24)/bin:$PATH"
+npm install --global pnpm@11.9.0
+go version
+node --version
+./scripts/package-server-release.sh
+```
+
+Windows（已安装 winget；安装 Go/Node 后重新打开终端以载入 PATH）：
+
+```powershell
+winget install --exact --id GoLang.Go
+winget install --exact --id OpenJS.NodeJS.LTS
+# 在新终端执行以下命令；Windows 10/11 自带 tar 和 PowerShell。
+npm install --global pnpm@11.9.0
+go version
+node --version
+powershell -ExecutionPolicy Bypass -File scripts/package-server-release.ps1
+```
+
+Linux x86_64（Ubuntu；按官方版本接口安装工具链到用户目录，不替换系统工具）：
+
+```bash
+sudo apt-get update
+sudo apt-get install --yes ca-certificates curl python3 tar xz-utils zip
+server_tools="$HOME/.local/vclogg-server-tools"
+mkdir -p "$server_tools"
+# 下载 Go 官方当前稳定版与 SHA-256。
+read -r server_go_archive server_go_sha < <(
+  curl -fsSL 'https://go.dev/dl/?mode=json' | python3 -c 'import json,sys; releases=json.load(sys.stdin); f=next(f for r in releases if r["stable"] for f in r["files"] if f["os"]=="linux" and f["arch"]=="amd64" and f["kind"]=="archive"); print(f["filename"],f["sha256"])'
+)
+curl -fL "https://go.dev/dl/$server_go_archive" -o "$server_tools/$server_go_archive"
+printf '%s  %s\n' "$server_go_sha" "$server_tools/$server_go_archive" | sha256sum --check
+mkdir -p "$server_tools/$server_go_archive.extracted"
+tar -xzf "$server_tools/$server_go_archive" -C "$server_tools/$server_go_archive.extracted"
+# Node.js 24 的官方 Linux x64 包和对应摘要。
+curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt -o "$server_tools/node-SHASUMS256.txt"
+read -r server_node_sha server_node_archive < <(awk '$2 ~ /-linux-x64.tar.xz$/ {print $1, $2}' "$server_tools/node-SHASUMS256.txt")
+curl -fL "https://nodejs.org/dist/latest-v24.x/$server_node_archive" -o "$server_tools/$server_node_archive"
+printf '%s  %s\n' "$server_node_sha" "$server_tools/$server_node_archive" | sha256sum --check
+tar -xJf "$server_tools/$server_node_archive" -C "$server_tools"
+export PATH="$server_tools/$server_go_archive.extracted/go/bin:$server_tools/${server_node_archive%.tar.xz}/bin:$PATH"
+npm install --global pnpm@11.9.0
+go version
+node --version
+./scripts/package-server-release.sh
+```
+
+打包脚本自动在 `server/` 执行 `pnpm install --frozen-lockfile`、`pnpm run typecheck`、`pnpm run build:admin`，再执行 `go build -mod=readonly -trimpath -ldflags '-s -w'`，分别设置 `GOOS=windows/linux`、`GOARCH=amd64`、`CGO_ENABLED=0`。不需要 C 编译器。参数、包名和可选公钥说明见 [Build-and-Release](https://github.com/zhaiyanqi/vclogg2/wiki/Build-and-Release)。
+
+独立校验（仅需校验时主动执行）：
+
+```bash
+pnpm --dir server install --frozen-lockfile
+pnpm --dir server run typecheck
+go -C server vet ./...
+go -C server test ./...
+```
+
+Windows 也保留 `powershell -ExecutionPolicy Bypass -File server/scripts/verify.ps1`，包含内嵌资源一致性检查和真实构建。这些命令均非静态检查；本次迁移未执行编译、测试或真实启动。

@@ -84,7 +84,7 @@ Windows x64 产物输出位于 `dist/windows-x86_64/`：
 
 - `vclogg2-<version>-macos-aarch64.dmg`：包含原生应用包及 `/Applications` 快捷方式的拖拽安装镜像。
 
-双击挂载 DMG，将 `VCLogg2.app` 拖动到镜像窗口中的 `Applications` 文件夹即可安装。应用包通过 `Info.plist` 声明支持的文档类型。Actions 产物只使用临时签名，没有 Apple Developer ID 签名和公证；正式对外分发应在打包后增加 Developer ID 签名、公证与 stapling。
+双击挂载 DMG，将 `VCLogg2.app` 拖动到镜像窗口中的 `Applications` 文件夹即可安装。应用包通过 `crates/vclogg-app/resources/macos/Info.plist` 声明文档类型及简体中文、英文支持；打包脚本复制模板后填入发行版本。同一模板也嵌入 macOS 可执行文件，使直接运行 Debug/Release 二进制时具有相同语言声明。AppKit 启动前使用应用已保存的语言；修改语言后须保存并重启才能切换系统窗口菜单。Actions 产物只使用临时签名，没有 Apple Developer ID 签名和公证；正式对外分发应在打包后增加 Developer ID 签名、公证与 stapling。
 
 ### Linux x86_64
 
@@ -130,19 +130,20 @@ git tag -a "v${VERSION}" -m "VCLogg2 v${VERSION}"
 ./scripts/publish-github-release.sh "v${VERSION}"
 ```
 
-脚本只接受干净且与 `origin/main` 完全一致的 `main`，校验已存在且指向当前提交的标签，运行 `scripts/check.sh` 后推送标签。GitHub Action 收到标签后负责三平台构建与 Release 创建；`--yes` 可跳过交互确认，`--remote <名称>` 可替换默认 `origin`。普通推送 `main` 不触发常规 CI；涉及 `doc/**` 或 Pages 工作流的变更会触发官网部署；手动运行 release workflow 只保留 Artifacts，不创建 GitHub Release。
+脚本只接受干净且与 `origin/main` 完全一致的 `main`，校验已存在且指向当前提交的标签，运行 `scripts/check.sh` 后推送标签。GitHub Action 收到标签后负责桌面三平台和服务端构建与 Release 创建；`--yes` 可跳过交互确认，`--remote <名称>` 可替换默认 `origin`。普通推送 `main` 不触发常规 CI；涉及 `doc/**` 或 Pages 工作流的变更会触发官网部署；手动运行 release workflow 只保留 Artifacts，不创建 GitHub Release。
 
 GitHub 仓库写权限构成发布信任边界。Windows 未配置签名时生成未签名的便携版和安装版，文件名不区分签名状态；Microsoft Artifact Signing 与 PFX 后端中，前者通过 GitHub OIDC 使用 HSM 托管私钥，后者从加密 Secrets 临时还原适用的可导出证书。启用任一后端时必须通过 Authenticode 信任链与 RFC 3161 时间戳验证，上传前还会解压便携 ZIP 并校验安装 EXE 的签名；PFX 临时文件会在成功或失败后删除。macOS 正式公开分发仍应增加 Developer ID 签名和公证。
 
 ## GitHub Actions
 
-`.github/workflows/release-build.yml` 包含三个独立 job：
+`.github/workflows/release-build.yml` 包含四个独立构建 job：
 
 - Windows Server 2022 x64：默认 `unsigned` 模式不读取签名 Secrets，分别生成便携 ZIP 与安装 EXE，包名不追加签名标记；配置 `WINDOWS_SIGNING_PROVIDER=artifact-signing` 时通过 Azure OIDC 与 Artifact Signing 完成 HSM 签名和 Microsoft RFC 3161 时间戳；配置为 `pfx` 时从 `WINDOWS_SIGNING_CERTIFICATE_BASE64` 与 `WINDOWS_SIGNING_CERTIFICATE_PASSWORD` Secrets 临时还原证书，并使用可选 `WINDOWS_TIMESTAMP_URL`；
-- macOS 15 ARM64：`check.sh` + `package-release-macos.sh`；
-- Ubuntu 22.04 x86_64：安装 GPUI 原生依赖后执行 `check.sh` + `package-release-linux.sh`。
+- macOS 15 ARM64：`package-release-macos.sh`；
+- Ubuntu 22.04 x86_64：安装 GPUI 原生依赖后执行 `package-release-linux.sh`；
+- 服务端：Ubuntu 22.04 执行 Go 格式/vet/测试，安装 Node.js 24 与锁定的 pnpm，调用 `package-server-release.sh` 生成 Windows/Linux amd64 包及 SHA-256 校验文件，并检查内嵌管理资源与源码一致。
 
-`.github/workflows/ci.yml` 仅通过 `workflow_dispatch` 手动执行常规检查；`.github/workflows/release-build.yml` 在推送 `v*` tag 时触发，也支持手动运行。Windows 分别上传便携与安装产物，其他平台各上传一个产物，均保留 14 天。普通构建 job 保持 `contents: read`；Windows job 额外取得 `id-token: write`，只用于 Artifact Signing 的 Azure OIDC 登录。只有已存在的 `v*` tag 触发且三平台全部成功时，末尾 `release` job 才取得 `contents: write`。该 job 核对四个包名与标签版本后创建 GitHub Release；带 `-` 的 SemVer 标签发布为 prerelease，其余版本显式标为 Latest。
+`.github/workflows/ci.yml` 仅通过 `workflow_dispatch` 手动执行常规检查；`.github/workflows/release-build.yml` 在推送 `v*` tag 时触发，也支持手动运行。Windows 分别上传便携与安装产物，其他平台各上传一个产物，均保留 14 天。普通构建 job 保持 `contents: read`；Windows job 额外取得 `id-token: write`，只用于 Artifact Signing 的 Azure OIDC 登录。只有已存在的 `v*` tag 触发且桌面三平台及服务端全部成功时，末尾 `release` job 才取得 `contents: write`。该 job 核对四个桌面包、两个服务端包和服务端校验清单的名称与标签版本，验证服务端包摘要后创建 GitHub Release；带 `-` 的 SemVer 标签发布为 prerelease，其余版本显式标为 Latest。
 
 ## 验证脚本
 
@@ -153,3 +154,28 @@ GitHub 仓库写权限构成发布信任边界。Windows 未配置签名时生�
 - `scripts/sign-windows.ps1`：使用 Windows SDK SignTool 对 PE 执行 SHA-256 Authenticode 签名、RFC 3161 时间戳及双重验证；
 - `scripts/package-release.ps1` / `package-release-macos.sh` / `package-release-linux.sh`：平台 Release 包；Windows 同时生成便携 ZIP 与安装 EXE；
 - `scripts/publish-github-release.sh`：校验本地发布状态及已存在的版本标签，再推送该标签以触发 GitHub Release；
+
+
+## 服务端发布包
+
+服务端代码位于 `server/`，打包不依赖桌面构建。工具链安装命令见 [Building](https://github.com/zhaiyanqi/vclogg2/wiki/Building#云端过滤器服务端)。从仓库根目录执行：
+
+```bash
+./scripts/package-server-release.sh
+./scripts/package-server-release.sh --version v2.2.14 --output-dir ./dist/server
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/package-server-release.ps1
+powershell -ExecutionPolicy Bypass -File scripts/package-server-release.ps1 -Version v2.2.14 -OutputDirectory .\dist\server
+```
+
+两个入口调用同一 Node.js 打包实现。也可在 `server/` 运行 `pnpm run build`；原 `server/scripts/build-release.ps1` 和 `build-server.bat` 保留为兼容入口。默认版本依次取显式参数、`VCLOGG2_BUILD_VERSION`、当前提交的 `v*` 标签，最后为 `0.0.0-dev+g<commit>`；Git 元数据不可用时为 `0.0.0`。
+
+输出到 `dist/server/`：`vclogg-server-<version>-windows-amd64.zip`、`vclogg-server-<version>-linux-amd64.tar.gz`、`vclogg-server-<version>-SHA256SUMS.txt`。发布包只含程序、配置示例、README、LICENSE 和 VERSION；部署数据和本机配置不打包。Linux 解压后可执行 `chmod +x vclogg-server` 恢复 Windows 本机构建包的执行权限。
+
+工作流手动参数 `component` 可选 `all`（默认）、`desktop`、`server`；手动运行只保存 Artifacts。推送 `v*` 标签始终构建全部组件，共用一个 GitHub Release。原 `scripts/publish-github-release.sh` 推送已存在标签的入口自动覆盖服务端，无需额外服务端标签；本地打包脚本不执行 Git 推送、上传或部署。
+
+可选公开描述文件：Bash 使用 `--client-key-file /path/to/client-public-key.json`，PowerShell 使用 `-ClientKeyFile D:\path\to\client-public-key.json`。也可使用 `VCLOGG_CLIENT_KEY_ID` 和 `VCLOGG_CLIENT_PUBLIC_KEY`；CI 从同名 Repository Variables 读取。默认鉴权配置要求部署者提供受信任公钥；不设置构建公钥时依然能打包，运行前需配置 `client_auth.public_keys` 或按实际协议调整服务配置。私钥不属于服务端构建输入。
+
+验证范围：此次仅完成脚本/工作流静态检查；未运行 Go/管理端构建、Go 测试、PowerShell 打包或远程 GitHub Actions，也未创建发布版本。
