@@ -5,8 +5,8 @@
 | 层 / 技术 | 在项目中的作用 |
 | --- | --- |
 | Rust stable、Edition 2024、Cargo workspace | 原生程序、三层 crate、统一依赖与构建 |
-| GPUI、gpui_platform | 窗口、事件、实体、布局、文本与 GPU 呈现 |
-| GPUI Component、gpui-base、组件资源 | 菜单、输入、对话框、设置和主题等桌面组件 |
+| GPUI Kit 的 GPUI / 平台层 | 窗口、事件、实体、布局、文本与 GPU 呈现 |
+| `gpui_kit::component`、`gpui_kit::base` 与资源 | 菜单、输入、对话框、设置和主题等桌面组件 |
 | Rayon | CPU 搜索并行和文件准备工作 |
 | Aho-Corasick、regex、memchr | 多字面量匹配、正则与字节扫描 |
 | chardetng、encoding_rs | 自动编码检测与传统编码转码 |
@@ -33,17 +33,14 @@ core 不依赖 app/data，data 不依赖 app，core/data 不依赖 GPUI。`vclog
 
 ## 版本策略
 
-`rust-toolchain.toml` 选择 stable，并安装 rustfmt 与 Clippy。`Cargo.lock` 保存可复现依赖；GPUI 来自 Zed Git 仓库，组件来自 GPUI Component 的指定 revision。查阅锁文件可以取得实际解析的提交和版本，不应把 workspace 中的范围声明当成精确锁定版本。
+`rust-toolchain.toml` 选择 stable，并安装 rustfmt 与 Clippy。应用通过精确依赖 `gpui-kit = "=0.7.1"` 使用统一入口，GPUI、组件、基础控件与资源从 `gpui_kit` 导入；实际传递依赖以提交的 `Cargo.lock` 为准。
 
-当前代码直接依赖 GPUI、gpui-base、gpui-component 等分层包；没有依赖名为 `gpui-kit` 的统一 facade crate。文档以 Cargo manifest 为准。
+## 本地兼容层
 
-## 本地上游补丁
+- `vendor/block`：现有 block 0.1.6 未来兼容性修复，通过 `[patch.crates-io]` 使用。
+- `compat/xim-ctext`：应用自有桥接包，保留旧链路要求的 0.3.0 包身份，重新导出官方 0.4.1 解码器并转发 `std` feature，用于 X11 中文 Compound Text 的 GB2312 解码。不是外部解码器源码副本，`zed-xim` 保持 registry 版本。
+- 当前没有 `vendor/gpui-base` 或 `vendor/gpui-component` 补丁；历史说明不代表当前依赖状态。
 
-- `vendor/block`：修正 block 0.1.6 外部静态声明的未来兼容性问题，通过 `[patch.crates-io]` 使用。
-- `vendor/gpui-base`：固定单行输入框的纵向滚动偏移，避免绘制时的文字跳动；横向滚动与多行编辑保留。
-- vendored 源码随附的 README 和第三方许可证保留在原处。升级依赖前，应核对补丁是否已被上游覆盖。
+构建环境和命令见[源码构建](https://github.com/zhaiyanqi/vclogg2/wiki/Building)。
 
-技术选型对应的运行时责任见[架构](https://github.com/zhaiyanqi/vclogg2/wiki/Architecture)，构建环境见[源码构建](https://github.com/zhaiyanqi/vclogg2/wiki/Building)。
-
-
-源码依据：[Cargo.toml](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/Cargo.toml) · [Cargo.lock](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/Cargo.lock) · [rust-toolchain.toml](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/rust-toolchain.toml) · [README.vclogg.md](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/vendor/gpui-base/README.vclogg.md)。
+源码依据：[Cargo.toml](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/Cargo.toml) · [Cargo.lock](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/Cargo.lock) · [Cargo.toml](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/crates/vclogg-app/Cargo.toml) · [README.md](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/compat/xim-ctext/README.md)。

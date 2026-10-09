@@ -14,7 +14,7 @@ rustc --version
 cargo --version
 ```
 
-仓库 `rust-toolchain.toml` 自动选择 stable；初次解析 Git 依赖需要可访问 GitHub。三平台共用 `Cargo.lock`，不要为普通构建删除锁文件或运行无关的依赖升级。
+仓库 `rust-toolchain.toml` 自动选择 stable；初次下载依赖需要可访问 crates.io 与所用源码地址。当前 UI 入口为精确版本 GPUI Kit 0.7.1。三平台共用 `Cargo.lock`，不要为普通构建删除锁文件或运行无关的依赖升级。
 
 ## Windows
 
@@ -178,3 +178,21 @@ go -C server test ./...
 ```
 
 Windows 也保留 `powershell -ExecutionPolicy Bypass -File server/scripts/verify.ps1`，包含内嵌资源一致性检查和真实构建。这些命令均非静态检查；本次迁移未执行编译、测试或真实启动。
+
+## 桌面打包额外依赖：ripgrep
+
+当前三个桌面打包脚本仍将 `rg` 和许可证放入发行包。即使当前版本已移除 AI，打包前仍需安装；单独 build-debug/build-release 不检查此工具。macOS/Linux 从 PATH 查找 `rg`，Windows 从 PATH 查找 `rg.exe`。
+
+```bash
+# macOS，已安装 Homebrew
+brew install ripgrep
+# Ubuntu / Debian
+sudo apt-get install --yes ripgrep
+```
+
+```powershell
+# 已安装 Chocolatey，与 Windows CI 的安装方式一致
+choco install ripgrep --yes --no-progress
+# 安装后重新打开终端，使 PATH 生效
+rg --version
+```

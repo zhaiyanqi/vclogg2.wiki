@@ -2,7 +2,7 @@
 
 [Wiki 首页](https://github.com/zhaiyanqi/vclogg2/wiki) · [文档维护](https://github.com/zhaiyanqi/vclogg2/wiki/Documentation)
 
-> 文档迁移基线：2026-09-08，源码 `65fa1d4`。保留原有实现与验证边界；本次整理没有执行构建或 GUI 验收。
+> 原文迁移基线为 2026-09-08；依赖、设置窗口、搜索标签及交付前置条件按 2026-10-09 的 `b14c8db` 更新。历史验证结论不代表本次重跑；本次没有执行构建或 GUI 验收。
 
 VCLogg2 采用 `core / data / app` 三层、按能力继续分区的 Rust workspace。依赖只允许从上层指向下层或稳定边界，禁止反向依赖。先阅读下方“三层职责”，再按需要查看各能力实现约束。当前状态库 schema 为 v16，下文较早 schema 编号描述各能力引入时的迁移。
 
@@ -32,8 +32,6 @@ vclogg-core          vclogg-data
 - `vclogg-app` 是应用外壳和界面呈现所有者，对外构建 `vclogg2`；用户高亮、选择、选词、字号、行高、换行、标记与交互状态都在这一层组合，普通日志帧在 UI 线程同步调用 core 读取一屏预览；实际文件访问与校验仍由 core 实现。
 - `workspace.rs` 只保留窗口级组合入口；窗口注册、跨窗口标签拖放和退出快照位于 `workspace/window_registry.rs`，文件选择/拖放/最近/恢复入口、外部路径队列和会话覆盖位于 `workspace/document_opening.rs`，会话快照/检查点、文档安装与恢复、加载升级、重载和末尾跟随发布位于 `workspace/document_lifecycle.rs`，复制/全选/编码/跳行、标记与颜色、搜索焦点、窗口命令和标签显示开关位于 `workspace/document_commands.rs`，收藏/历史界面、设置预览、颜色/过滤器/云端偏好、外观保存和字号滚轮位于 `workspace/preferences.rs`，标签预热激活、关闭、排序、跨窗口传输和显示名称重命名位于 `workspace/tab_lifecycle.rs`，页内查找的匹配器、高亮、可取消扫描、源版本校验和视口定位位于 `workspace/quick_find.rs`，已提交的本地/全局/目录搜索范围、历史与恢复、任务派发、结果安装和清理位于 `workspace/search_orchestration.rs`，行高与换行模式、最新滚动目标、内容替换编排、视口所有权和键盘导航位于 `workspace/viewport_orchestration.rs`，标题栏、标签栏、搜索控件和空工作区外壳位于 `workspace/render_shell.rs`，可见日志与结果渲染、高亮合成、选词/选行、拖选、上下文动作、换行表格和视口锚点位于 `workspace/log_presentation.rs`，后台文档准备与结果快照算法位于 `workspace/document_tasks.rs`，不可变结果投影的保存、时间戳合并和新标签打开编排位于 `workspace/result_export_flow.rs`，滚动、结果快照和文档准备回归分别位于同目录测试模块。新增 workspace 能力必须进入命名子模块，不再扩张单体文件。
 - app 可以组合 core 与 data；core 不依赖 data 或 app，data 不依赖 app。跨层传递稳定 DTO、领域 ID、命令结果或小型协议，不共享 GPUI 实体。
-- 单行输入框的纵向滚动不变量由 `gpui-base` 持有：光标定位产生待绘制偏移时、绘制消费偏移前都固定 `y = 0`；横向滚动和多行编辑器保留原逻辑。根 Cargo patch 统一使用 `vendor/gpui-base`，来源版本、局部补丁与升级移除条件记录在[补丁来源 README](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/vendor/gpui-base/README.vclogg.md)，不依赖开发机 Cargo 缓存中的临时修改。
-- AI Markdown 的蓝底白字选区由 `vendor/gpui-component` 提供可选的 `TextViewStyle::selection_colors`，应用主题提供颜色；绘制复用原有字形与换行布局，选区颜色不改变消息内容或复制结果。Cargo patch 固定当前组件版本，来源和升级说明保留在 vendor README。
 - 搜索工具栏全部控件与主搜索输入框共用 `AppSettings.search_toolbar_height`，默认 36px；工具栏与输入框字号分别由 `search_toolbar_font_size`、`search_input_font_size` 持有，均默认 13px。设置外观页保留一个共用高度 Slider 和两个字号 Slider，复用跨窗口预览、取消恢复与异步保存链路；实际共用高度必须同时容纳两组字号，字号增大时所有控件一起加高。工具栏默认总高 40px、上下各 2px 内边距，与文件标签栏共用尺寸和底部阴影。app 不再保留或读取独立输入框高度；data 的历史 `search_input_height` 列继续兼容旧版本，保存时镜像共用高度。按钮仍由标准 Button 管理行为，Input、Select 使用原组件样式接口。
 - `VirtualLogViewport` 是正文、当前结果和全局结果共用的滚动与几何真源，以逻辑行号和行内像素保存位置。`viewport_read_range` 按 `ceil(视口高度 / 基础行高) + 1` 生成一屏读取窗口，额外的一个槽位用于首尾部分可见行；换行只改变布局高度，不改变读取窗口容量。靠近文件末尾时窗口向前补足，滚动条、滚轮和列表布局共用这个范围，不再叠加相邻行预读。当前帧在 UI 线程同步补齐这个窗口，再用真实行高定位；只有读到文档末尾才按末屏总高度钳制，不把读取窗口的末尾当成文件末尾。只有与视口相交的行进入 prepaint 和 paint，其余已读取行不绘制也不保留命中坐标。
 - 正文、当前结果和全局结果的活动行由各自 delegate 唯一持有，`VirtualLogListState` 不另存选中行副本。结果行定位正文时直接更新正文 delegate 的活动行，保留结果区域焦点；换行、字号和视口恢复都读取同一活动行，其实际可见时优先保持该行及其视口 Y，否则使用首个可见行。
@@ -170,7 +168,7 @@ core 的 `SearchRange` 以零基源行号表达包含两端的范围；未设置
 
 ### 文件拖放与弹窗关闭
 
-Workspace 以 `file_drop_paths` 同时持有本次外部拖放的路径和提示生命周期。GPUI 将平台 Submit 转换为 MouseUp，因此窗口观察层在捕获阶段消费松开事件、清空路径并结束活动拖放，不依赖被模态遮罩挡住的工作区命中测试；Exited、Ended 和已无活动拖放的鼠标移动负责取消清理。有效文件的打开先延后到 Workspace 更新之外，再调用本地 gpui-base 的 `dismiss_window_overlays`，以免设置取消回调重入 Workspace。
+Workspace 以 `file_drop_paths` 同时持有本次外部拖放的路径和提示生命周期。GPUI 将平台 Submit 转换为 MouseUp，因此窗口观察层在捕获阶段消费松开事件、清空路径并结束活动拖放，不依赖被模态遮罩挡住的工作区命中测试；Exited、Ended 和已无活动拖放的鼠标移动负责取消清理。有效文件的打开先延后到 Workspace 更新之外，再通过 GPUI Kit 的基础层调用 `dismiss_window_overlays`，以免设置取消回调重入 Workspace。
 
 对话框、Popover 与 Sheet 注册原有的取消/关闭路径；注册表按 WindowId 隔离、按层级从前往后关闭，并仅保存键控元素状态的弱引用，已卸载的浮层不被延长生命周期。对话框拒绝取消时停止打开；设置正常执行预览回滚及订阅释放。该修改仅做静态验证，尚未进行编译或真实窗口拖放验收。
 
@@ -186,7 +184,7 @@ Workspace 以 `file_drop_paths` 同时持有本次外部拖放的路径和提示
 
 文件打开占位页升级为已加载文档时，同步安装读取到的完整会话基准。正文视口的一次性恢复消费 `pending_resume` 后，搜索标签组仍可从基准恢复；尚未初始化搜索标签组的文件再次保存时，也保留基准中的全部标签，避免关闭重开后退回单标签。
 
-文件刷新优先安装活动查询；其他受影响的单文件与全局标签标记待恢复，切换后按自己的范围重建。目录结果保留执行时快照语义。搜索栏选项不再广播到其他标签，应用设置只提供新建默认值。
+文件刷新优先安装活动查询；其他受影响的单文件与全局标签标记待恢复，切换后按自己的范围重建。目录结果保留执行时快照语义。大小写与正则选项通过应用设置跨窗口和范围统一发布；已提交结果对应的查询快照保持独立。
 
 验证范围：仅格式、差异与架构静态检查；尚未进行编译、测试或真实窗口验收。
 
@@ -194,8 +192,11 @@ Workspace 以 `file_drop_paths` 同时持有本次外部拖放的路径和提示
 
 状态库 v16 为应用设置新增 `show_horizontal_scrollbar`，新库与旧库迁移均默认开启。应用层通过同一设置适配器读取和保存，菜单修改沿用跨窗口同步与后台持久化；正文及各搜索结果区域统一决定横向轨道及底部占位，分栏组件保留拖动行为，搜索栏负责关闭状态下的顶部阴影。
 
-### AI MCP 与本地记忆
 
-`vclogg-ai::mcp` 持有独立于 GPUI 的 stdio / Streamable HTTP JSON-RPC 传输、协议初始化、工具发现、超时和取消。服务配置复用 AI 配置文件与跨窗口发布机制；运行器只捕获启用项，通过固定的服务列表、工具列表及工具调用入口调度 MCP，不扩展内置日志工具的文件权限。运行器拥有的工具进度使用独立事件，不向 Workspace 索要工具回复。
+## 当前窗口与依赖边界（2026-10-09）
 
-`vclogg-data::state_repository::ai_memory` 持有记忆 DTO、字段限制和 SQLite 事务；复用 `ui_state` 的 `ai.memory.*` 私有键空间，无需迁移，旧数据库自然为空列表。新增、更新与删除在即时事务内检查版本和容量，避免不同窗口相互覆盖。`StateStore` 仅转发仓储调用。`workspace/ai/memory.rs` 编排后台读写、全局变更通知及配置编辑；每次检索从持久化读取，界面草稿保留原版本，后台列表刷新不改写草稿。
+应用改用 GPUI Kit 0.7.1 的统一入口与 Root 窗口宿主。AI crate、MCP/记忆实现及工作区左右侧边栏已移除。当前本地兼容项见[技术栈](https://github.com/zhaiyanqi/vclogg2/wiki/Technology-Stack)。
+
+`workspace/settings_window.rs` 持有独立设置编辑会话，进程窗口注册表保存唯一设置窗口；保留来源 Workspace 的实体以便主窗口关闭后仍可保存。设置立即显示，采用系统窗口缩放与持久化尺寸；普通设置、高亮和历史在同一窗口组合。
+
+搜索状态仍按领域分组保存，但展示使用统一有序轨道；`search_tab_order.rs` 管理顺序，`search_tab_ui.rs` 管理新增范围菜单、列表和折叠。面板展开按 WorkspaceTabId 记录。关闭文件最后一个搜索标签交给文件关闭流程；文件及搜索标签新增无入场动画，关闭与拖动仍有过渡。

@@ -2,11 +2,11 @@
 
 [Wiki 首页](https://github.com/zhaiyanqi/vclogg2/wiki) · [文档维护](https://github.com/zhaiyanqi/vclogg2/wiki/Documentation)
 
-> 文档迁移基线：2026-09-08，源码 `65fa1d4`。保留原有实现与验证边界；本次整理没有执行构建或 GUI 验收。
+> 布局更新基线：2026-10-09，源码 `b14c8db`。本次合入既有布局修订并按源码更新设置窗口、搜索标签及已移除功能；未执行构建或 GUI 验收。
 
 本文档是当前 GPUI 界面层级、稳定控件编号与实际控件类的可读合同。新增、删除、移动、重命名或替换控件类时，必须在同次变更中同步更新此 Wiki，并在代码变更说明中关联文档修订。
 
-布局树中的每一行固定使用 `控件名 [编号] - 控件类`；重复方式、显示条件、交互行为与功能说明统一放在树下的“控件备注”中。`Button` 等语义控件来自 gpui-component，`BaseButton` 来自 gpui-base，`Div`、`Canvas`、`UniformList` 等来自 GPUI，`VirtualLogList` 与 retained surface 是项目自有控件。`Div` 统一表示由 `div()`、`h_flex()` 或 `v_flex()` 构造的 GPUI 容器。
+布局树中的每一行固定使用 `控件名 [编号] - 控件类`；重复方式、显示条件、交互行为与功能说明统一放在树下的“控件备注”中。`Button` 等语义控件来自 `gpui_kit::component`，`BaseButton` 来自 `gpui_kit::base`，`Div`、`Canvas`、`UniformList` 等来自 `gpui_kit`，`VirtualLogList` 与 retained surface 是项目自有控件。`Div` 统一表示由 `div()`、`h_flex()` 或 `v_flex()` 构造的 GPUI 容器。
 
 ## 布局树
 
@@ -74,279 +74,185 @@ AppShell [A001] - Root
 │  │     └─ 关于 ver.<当前版本> [A403] - PopupMenuItem
 │  └─ 应用标题 [A003] - Div
 ├─ FileToolbar [A011] - Div
-│  ├─ 左侧边栏开关 [A663] - Button
-│  ├─ 日志着色侧边栏 [A704] - 默认追加在左侧，允许移动到右侧
-│  │  ├─ 启用着色 [A705] - Switch；关闭保留当前组
-│  │  ├─ 着色分组 [A706] - 单选列表；统一名称样式、独立规则数与激活勾选
-│  │  └─ 配置高亮 [A707] - Button；打开高亮配置的日志着色页签
 │  ├─ 打开日志 [A012] - Button
 │  ├─ 重新加载 [A045] - Button
 │  ├─ 收藏文件 [A075] - Button
 │  ├─ 末尾跟随 [A015] - Button
-│  ├─ 当前文件路径 [A014] - Breadcrumb（Button 与 ChevronRight 组合）
-│  │  ├─ 路径节点 [A648] - Button；可重复，按原生路径标识
-│  │  │  └─ 路径右键菜单 [A649] - ContextMenu + PopupMenu
-│  │  │     ├─ 侧边栏打开 [A689] - PopupMenuItem；定位所选路径
-│  │  │     ├─ 打开目录其他文件 [A690] - PopupMenuItem；先收起菜单，再打开原生多选文件选择框
-│  │  │     ├─ 打开目录 [A651] - PopupMenuItem；使用设置中的目录打开命令
-│  │  │     └─ 目录中查找 [A652] - PopupMenuItem；切换目录搜索范围
-│  │  └─ 复制文件路径 [A603] - Clipboard
-│  └─ 右侧边栏开关 [A664] - Button
-├─ SidebarWorkspace [A665] - ResizablePanelGroup
-│  ├─ LeftSidebar [A666] - SidebarSurface
-│  │  ├─ 左侧纵向功能栏 [A667] - Div + Button
-│  │  └─ 左侧功能内容 [A668] - Div
-│  │     ├─ 功能标题与操作菜单 [A669] - Div + Button + PopupMenu
-│  │     ├─ 文件 [A670] - Tree
-│  │     │  ├─ 刷新文件夹 [A671] - Button
-│  │     │  ├─ 折叠文件夹 [A672] - Button
-│  │     │  ├─ 打开所在位置 [A691] - 文件或目录右键菜单；复用目录打开设置
-│  │     │  └─ 重试 [A692] - 目录错误右键菜单或定位错误提示按钮
-│  │     ├─ 收藏 [A673] - UniformList + Button
-│  │     ├─ 历史 [A674] - UniformList + Button
-│  │     ├─ 标记 [A720] - Tabler Letter M 线框字母图标；当前文件的行标记与文字标记，可移至右侧
-│  │     │  └─ 标记行列表 [A721] - UniformList + Button；按源行号合并去重，显示行号、日志摘要与文字标记
-│  │     └─ 标签页 [A684] - 条件显示，可移至右侧；ContextMenu + PopupMenu 统一承载右键菜单
-│  │        └─ 垂直标签列表 [A685] - UniformList
-│  │           ├─ 垂直标签项 [A686] - Tab + 分段选中指示器
-│  │           │  └─ 关闭标签 [A687] - Button
-│  │           └─ 新建标签与末端放置区 [A688] - Div + Button
-│  ├─ CenterWorkspace [A675] - Div
-│  │  ├─ DocumentTabBar [A016] - TabBar
-│  │  │  ├─ WorkspaceTabTrack [A513] - Div
-│  │  │  │  ├─ DocumentTab [A017] - Tab
-│  │  │  │  │  ├─ 文件图标 [A367] - Svg
-│  │  │  │  │  ├─ 标签拖动命中区 [A136] - Tab
-│  │  │  │  │  ├─ 标签前插入目标 [A137] - Tab
-│  │  │  │  │  ├─ 标签右键命中层 [A145] - Div
-│  │  │  │  │  │  └─ 标签操作菜单 [A120] - PopupMenu
-│  │  │  │  │  │     ├─ 关闭此标签 [A121] - PopupMenuItem
-│  │  │  │  │  │     ├─ 关闭其他标签 [A122] - PopupMenuItem
-│  │  │  │  │  │     ├─ 关闭左侧标签 [A123] - PopupMenuItem
-│  │  │  │  │  │     ├─ 关闭右侧标签 [A124] - PopupMenuItem
-│  │  │  │  │  │     ├─ 关闭所有标签 [A125] - PopupMenuItem
-│  │  │  │  │  │     ├─ 复制完整路径 [A126] - PopupMenuItem
-│  │  │  │  │  │     ├─ 打开所在目录 [A127] - PopupMenuItem
-│  │  │  │  │  │     ├─ 复制到新窗口 [A141] - PopupMenuItem
-│  │  │  │  │  │     ├─ 移动到新窗口 [A142] - PopupMenuItem
-│  │  │  │  │  │     ├─ 移动到另一窗口 [A143] - PopupMenuItem
-│  │  │  │  │  │     ├─ 复制到另一窗口 [A144] - PopupMenuItem
-│  │  │  │  │  │     ├─ 重命名标签 [A131] - PopupMenuItem
-│  │  │  │  │  │     ├─ 恢复标签名称 [A132] - PopupMenuItem
-│  │  │  │  │  │     └─ 垂直标签页 [A683] - 可勾选 PopupMenuItem
-│  │  │  │  │  └─ 关闭此标签 [A018] - Button
-│  │  │  │  ├─ NewWorkspaceTab [A435] - Tab
-│  │  │  │  │  └─ 关闭此标签 [A018] - Button
-│  │  │  │  └─ 标签末端放置区 [A138] - Div
-│  │  │  │     └─ 新建标签页 [A436] - Button
-│  │  │  ├─ 所有标签菜单 [A490] - Button
-│  │  │  └─ 标签拖动预览 [A139] - Div
-│  │  └─ WorkspaceBody [A004] - Div
-│  │     └─ DocumentSplit [A024] - Resizable
-│  │        ├─ 正文可调面板 [A514] - ResizablePanel
-│  │        │  ├─ NewTabWorkspace [A019] - Div
-│  │        │  │  └─ EmptyWorkspaceScroll [A080] - Div
-│  │        │  │     ├─ 空状态标题区 [A021] - Div
-│  │        │  │     ├─ 打开日志文件 [A023] - Button
-│  │        │  │     ├─ PinnedFiles [A076] - Div
-│  │        │  │     │  ├─ 收藏文件标题 [A077] - Div
-│  │        │  │     │  ├─ 清空收藏 [A078] - Button
-│  │        │  │     │  ├─ 收藏文件项 [A079] - Button
-│  │        │  │     │  └─ 收藏折叠数量 [A081] - Div
-│  │        │  │     ├─ LastWorkspace [A070] - Div
-│  │        │  │     │  ├─ 上一次文件标题 [A071] - Div
-│  │        │  │     │  ├─ 全部打开 [A073] - Button
-│  │        │  │     │  ├─ 上一次文件项 [A072] - Button
-│  │        │  │     │  └─ 折叠数量说明 [A074] - Div
-│  │        │  │     └─ RecentFiles [A066] - Div
-│  │        │  │        ├─ 最近文件标题 [A067] - Div
-│  │        │  │        ├─ 查看全部 [A437] - Button
-│  │        │  │        ├─ 最近文件项 [A068] - Button
-│  │        │  │        └─ 最近文件状态 [A069] - Div
-│  │        │  └─ LogRegionHost [A515] - Div
-│  │        │     ├─ LogRegionSurface [A516] - LogRegionSurface
-│  │        │     │  ├─ LogDataTable [A025] - VirtualLogList
-│  │        │     │  │  ├─ LogicalPositionBar [A237] - Scrollbar
-│  │        │     │  │  ├─ 行标记列 [A051] - Div
-│  │        │     │  │  ├─ 行号列 [A026] - Div
-│  │        │     │  │  ├─ 日志列 [A027] - Div
-│  │        │     │  │  ├─ LogRow [A028] - VirtualLogRow
-│  │        │     │  │  │  ├─ ColorLabelDecoration [A165] - StyledText
-│  │        │     │  │  │  ├─ SearchMatchDecoration [A065] - StyledText
-│  │        │     │  │  │  ├─ TextSelectionDecoration [A176] - SelectableLogText
-│  │        │     │  │  │  └─ 行内标记覆盖层 [A562] - LogTagLayer
-│  │        │     │  │  │     └─ 标记交互容器 [A563] - Div
-│  │        │     │  │  │        └─ 日志标记 [A564] - Tag
-│  │        │     │  │  └─ LogHorizontalScrollbar [A474] - Scrollbar
-│  │        │     │  └─ WrappedLogViewport [A517] - VirtualLogList
-│  │        │     ├─ 页内查找栏 [A149] - Div
-│  │        │     │  ├─ 页内查找输入框 [A150] - Input
-│  │        │     │  │  ├─ 匹配大小写 [A463] - Button
-│  │        │     │  │  ├─ 全词匹配 [A464] - Button
-│  │        │     │  │  └─ 正则表达式 [A465] - Button
-│  │        │     │  ├─ 页内查找状态 [A154] - Div
-│  │        │     │  ├─ 查找上一处 [A151] - Button
-│  │        │     │  ├─ 查找下一处 [A152] - Button
-│  │        │     │  └─ 关闭页内查找 [A153] - Button
-│  │        │     └─ LogContextMenu [A358] - PopupMenu
-│  │        │        ├─ 添加到 AI 聊天 [A743] - PopupMenuItem；正文与各搜索结果共用，捕获所选源行
-│  │        │        ├─ 复制 [A359] - PopupMenuItem
-│  │        │        ├─ 颜色标签 [A360] - PopupMenuItem
-│  │        │        │  ├─ 无 [A361] - PopupMenuItem
-│  │        │        │  ├─ 可用颜色标签 [A362] - PopupMenuItem
-│  │        │        │  ├─ 清除当前文件颜色 [A632] - PopupMenuItem；仅全局/目录搜索结果
-│  │        │        │  └─ 清除所有颜色 [A363] - PopupMenuItem
-│  │        │        ├─ 标记/取消标记 [A364] - PopupMenuItem
-│  │        │        ├─ 文字标记 [A568] - PopupMenuItem
-│  │        │        │  ├─ 新增标记 [A591] - PopupMenuItem
-│  │        │        │  ├─ 清除所有标记 [A601] - PopupMenuItem
-│  │        │        │  └─ 最近使用标记 [A592] - PopupMenuItem
-│  │        │        ├─ 编辑标记 [A569] - PopupMenuItem
-│  │        │        ├─ 删除标记 [A572] - PopupMenuItem
-│  │        │        ├─ 搜索范围摘要 [A627] - PopupMenuItem（只读）
-│  │        │        ├─ 设置搜索起点 [A628] - PopupMenuItem
-│  │        │        ├─ 设置搜索终点 [A629] - PopupMenuItem
-│  │        │        └─ 清除搜索限制 [A630] - PopupMenuItem
-│  │        ├─ 搜索可调面板 [A518] - ResizablePanel
-│  │        │  ├─ SearchPanel [A258] - Div
-│  │        │  │  ├─ SearchBar [A034] - Div
-│  │        │  │  │  └─ SearchControls [A057] - Div
-│  │        │  │  │     ├─ 当前文件结果显示模式 [A058] - Select
-│  │        │  │  │     │  ├─ 标记与匹配 [A059] - SelectItem
-│  │        │  │  │     │  ├─ 仅匹配 [A060] - SelectItem
-│  │        │  │  │     │  └─ 仅标记 [A061] - SelectItem
-│  │        │  │  │     ├─ 全局结果显示模式 [A111] - Select
-│  │        │  │  │     │  ├─ 标记与匹配 [A112] - SelectItem
-│  │        │  │  │     │  ├─ 仅匹配 [A113] - SelectItem
-│  │        │  │  │     │  └─ 仅标记 [A114] - SelectItem
-│  │        │  │  │     ├─ 区分大小写 [A036] - Button
-│  │        │  │  │     ├─ 正则表达式 [A037] - Button
-│  │        │  │  │     ├─ 过滤器 [A195] - Popover
-│  │        │  │  │     │  ├─ 过滤器列表 [A379] - Div
-│  │        │  │  │     │  │  └─ 过滤器选项 [A196] - Checkbox
-│  │        │  │  │     │  │     ├─ 匹配值预览 [A380] - Div
-│  │        │  │  │     │  │     └─ 正则标记 [A381] - Div
-│  │        │  │  │     │  ├─ 编辑预定义过滤器 [A197] - Button
-│  │        │  │  │     │  └─ 菜单边框缩放区 [A631] - Canvas；右边框、下边框与右下角
-│  │        │  │  │     ├─ 搜索范围 [A097] - Div
-│  │        │  │  │     │  ├─ 范围选择 [A471] - Button
-│  │        │  │  │     │  │  └─ 搜索范围菜单 [A422] - PopupMenu
-│  │        │  │  │     │  │     ├─ 当前文件 [A423] - PopupMenuItem
-│  │        │  │  │     │  │     ├─ 全局搜索 [A424] - PopupMenuItem
-│  │        │  │  │     │  │     └─ 目录搜索 [A426] - PopupMenuItem
-│  │        │  │  │     │  └─ 当前范围设置 [A472] - Button
-│  │        │  │  │     ├─ 搜索输入框 [A035] - Input
-│  │        │  │  │     │  ├─ 搜索图标 [A482] - Icon
-│  │        │  │  │     │  ├─ 搜索补全列表 [A255] - UniformList
-│  │        │  │  │     │  │  └─ 搜索补全项 [A256] - Div
-│  │        │  │  │     │  └─ 搜索历史菜单 [A147] - Button
-│  │        │  │  │     │     └─ 搜索历史项 [A148] - Div
-│  │        │  │  │     ├─ 执行搜索 [A039] - Button
-│  │        │  │  │     ├─ 清除搜索 [A038] - Button
-│  │        │  │  │     └─ 已提交结果状态 [A257] - Div
-│  │        │  │  ├─ 搜索面板空状态 [A259] - Div
-│  │        │  │  └─ SearchResultsRegionHost [A519] - Div
-│  │        │  │     ├─ SearchResultsPanel [A029] - Div
-│  │        │  │     │  ├─ ResultDataTable [A032] - VirtualLogList
-│  │        │  │     │  │  ├─ ResultVerticalScrollbar [A375] - Scrollbar
-│  │        │  │     │  │  └─ ResultRow [A033] - VirtualLogRow
-│  │        │  │     │  │     └─ 结果行标记覆盖层 [A566] - LogTagLayer
-│  │        │  │     │  ├─ ResultHorizontalScrollbar [A475] - Scrollbar
-│  │        │  │     │  └─ ResultContextMenu [A260] - PopupMenu
-│  │        │  │     │     ├─ 公共日志命令 [A365] - PopupMenuItem
-│  │        │  │     │     ├─ 新标签打开结果 [A115] - PopupMenuItem
-│  │        │  │     │     └─ 保存结果 [A116] - PopupMenuItem
-│  │        │  │     ├─ GlobalSearchResultsPanel [A098] - Div
-│  │        │  │     │  ├─ GlobalResultDataTable [A101] - VirtualLogList
-│  │        │  │     │  │  ├─ GlobalResultVerticalScrollbar [A377] - Scrollbar
-│  │        │  │     │  │  ├─ GlobalFileGroup [A492] - GlobalSearchGroupHeader
-│  │        │  │     │  │  └─ GlobalResultRow [A493] - VirtualLogRow
-│  │        │  │     │  │     └─ 全局结果标记覆盖层 [A567] - LogTagLayer
-│  │        │  │     │  ├─ GlobalResultHorizontalScrollbar [A476] - Scrollbar
-│  │        │  │     │  └─ GlobalResultContextMenu [A261] - PopupMenu
-│  │        │  │     │     ├─ 公共日志命令 [A366] - PopupMenuItem
-│  │        │  │     │     ├─ 新标签打开全局结果 [A117] - PopupMenuItem
-│  │        │  │     │     ├─ 按时间合并 [A194] - PopupMenuItem
-│  │        │  │     │     └─ 保存全局结果 [A118] - PopupMenuItem
-│  │        │  │     └─ 页内查找栏 [A149] - Div
-│  │        │  └─ SearchPanelResizeHitArea [A481] - Div
-│  │        └─ SearchPanelResizeEventLayer [A520] - Canvas
-│  └─ RightSidebar [A676] - SidebarSurface
-│     ├─ 右侧功能内容 [A677] - Div
-│     │  ├─ 功能标题与操作菜单 [A678] - Div + Button + PopupMenu
-│     │  ├─ AI 分析面板 [A722] - 独立 AiPanel 实体，默认右侧
-│     │  │  ├─ 大模型配置入口 [A727] - 侧栏标题的设置图标，紧邻三个点
-│     │  │  ├─ 会话标签栏 [A723] - 顶部固定 TabBar，单行横向滚动；普通滚轮默认横向移动标签，保留触控板横向手势；长标题横向省略并保留完整字形行高
-│     │  │  │  ├─ 会话标签 [A759] - Tab，显示多个会话与当前选中项；点击切换，标签栏聚焦后支持左右方向键与 Home/End
-│     │  │  │  │  ├─ 关闭标签 [A760] - Button；支持中键关闭，只关闭标签，保留会话历史
-│     │  │  │  │  └─ 标签右键菜单 [A761] - 新建会话、关闭标签、关闭其他标签、删除会话；按右键目标执行
-│     │  │  │  ├─ 新建会话 [A725] - 标签栏尾部 Plus Button
-│     │  │  │  └─ 历史记录 [A724] - 最右侧固定 Button + 可滚动 PopupMenu；列出未删除会话，点击切换或重新打开，支持刷新和分页加载
-│     │  │  ├─ 会话输出 [A728] - MessageScroller 虚拟列表与 Markdown TextView；用户气泡右对齐，模型思考和回复左对齐
-│     │  │  │  ├─ 用户消息 [A747] - 右对齐圆角气泡，主题 primary 淡色背景；仅呈现正文
-│     │  │  │  │  └─ 引用资料 [A748] - 显示在气泡上方；日志文件名、源行和可选摘要，不展示内部 JSON
-│     │  │  │  ├─ 思考过程 [A742] - 每轮共用的折叠入口与分隔线，本轮开始时自动展开，回复完成或停止后收起，可手动切换；入口、展开的思考文字与工具过程均左对齐，正文使用完整可用宽度
-│     │  │  │  │  └─ 工具执行详情 [A730] - 过程内的简洁工具记录，可进一步展开结果
-│     │  │  │  ├─ 日志引用跳转 [A731] - 引用卡片与 Markdown 引用；定位已验证的源行或搜索结果行
-│     │  │  │  ├─ 消息右键菜单 [A746] - 正文、引用摘要与思考文字共用；支持连续拖动及反向调整选区，浅深主题均采用蓝底白字选区；由面板持有 PopupMenu
-│     │  │  │  │  ├─ 消息复制 [A729] - PopupMenuItem；复制拖选文字，替代常驻复制按钮
-│     │  │  │  │  ├─ 添加到对话框 [A749] - 将选中文字追加至草稿，保留原有输入
-│     │  │  │  │  └─ 追加到搜索框 [A750] - 指定文件，不执行搜索
-│     │  │  │  └─ 最新消息 [A741] - MessageScroller 内置跳转按钮，上滚后出现
-│     │  │  ├─ 会话输入区 [A732] - 底部固定圆角细边框，主题 background 背景，上方输入、下方操作条
-│     │  │  │  ├─ 附加日志 [A744] - 显示文件名与源行号，后台读取有数量与体积限制
-│     │  │  │  │  └─ 移除附加日志 [A745] - Button
-│     │  │  │  ├─ 分析输入 [A733] - Textarea，3–8 行自动增高
-│     │  │  │  ├─ 附加所选日志 [A751] - Plus 图标 Button，添加当前日志区域所选行
-│     │  │  │  ├─ 日志访问说明 [A752] - 当前工具范围说明
-│     │  │  │  ├─ 模型选择 [A726] - 输入区底部右侧 PopupMenu
-│     │  │  │  ├─ 发送／停止／继续 [A735] - 圆角 Button，发送为向右箭头图标，无文字且无附加日志时禁用发送
-│     │  │  │  └─ 状态与错误 [A736] - 等待响应、模型思考、生成回复、接收参数与执行工具；截断、保存失败及服务错误
-│     │  │  └─ 大模型配置弹窗 [A737] - 独立标准 Dialog，按窗口大小适配，Escape 关闭并恢复焦点
-│     │  │     ├─ 关闭配置 [A758] - 标题右侧 Button，从保留的动作节点派发 Cancel；不依赖切换窗口或弹出菜单后的当前焦点，沿用正常关闭回调与焦点恢复
-│     │  │     ├─ 配置分页 [A753] - 模型 / Skills / MCP / 记忆 / 提示词与 RULES
-│     │  │     ├─ 模型配置 [A738] - 名称、协议、Base URL、遮罩 API Key、模型名、最大输出长度
-│     │  │     │  └─ 连接测试 [A739] - 基础连接测试与停止，成功提示说明未验证日志工具
-│     │  │     ├─ Skills 管理 [A740] - 预置应用操作技能、系统目录扫描、自选目录、查看、刷新与移除
-│     │  │     │  ├─ Skills 选择 [A734] - 单项 Switch，启用项用于所有会话的后续分析
-│     │  │     │  └─ 目录开关 [A754] - 关闭目录保留单项启用偏好
-│     │  │     ├─ MCP 服务 [A770] - 新增、启用、编辑、移除；新增默认关闭
-│     │  │     │  ├─ MCP 连接编辑器 [A771] - 服务名称与 stdio/HTTP JSON，保存、取消
-│     │  │     │  └─ MCP 连接测试 [A772] - 发现工具、连接状态与停止测试；关闭弹窗取消测试
-│     │  │     ├─ 记忆 [A773] - 本机跨会话记忆，独立滚动列表
-│     │  │     │  ├─ 记忆策略 [A774] - 对话使用开关，默认开启；自动保存开关，默认关闭
-│     │  │     │  ├─ 记忆列表 [A775] - 新增、刷新、编辑、删除；跨窗口同步
-│     │  │     │  └─ 记忆编辑器 [A776] - 标题、内容、保存、取消；版本冲突保留草稿
-│     │  │     └─ 提示词与 RULES [A755] - AIAgent 与 RULES、本地 Markdown 文件
-│     │  │        ├─ 新增提示词 / 添加 RULES [A756] - 新建空白提示词或导入规则内容供编辑
-│     │  │        └─ 提示词编辑器 [A757] - 名称、内容、保存、取消；独立启用开关
-│     │  ├─ 时间分组 [A679] - UniformList + Button
-│     │  ├─ 颜色标签 [A680] - 颜色轨概览；替代原分组与日志摘要列表
-│     │  │  ├─ 颜色轨源行范围 [A716] - 默认全文，显示当前缩放范围
-│     │  │  ├─ 颜色轨分页 [A710] - Button；每页最多 8 条等宽颜色轨
-│     │  │  ├─ 颜色轨标题 [A717] - 标签名称
-│     │  │  ├─ 颜色轨画布 [A718] - Canvas；悬停、点击或左键拖动定位、Ctrl+滚轮围绕鼠标缩放
-│     │  │  ├─ 颜色区段详情 [A719] - 标签名称、起止行号和命中行数
-│     │  │  └─ 颜色加载状态 [A714] - 加载提示或失败重试
-│     │  └─ 文件缩略图 [A681] - 位置与搜索概览
-│     │     ├─ 概览缩放 [A708] - Button；放大、缩小、返回全文
-│     │     ├─ 源行范围 [A709] - 当前概览范围
-│     │     ├─ 分轨标题 [A711] - 位置、搜索
-│     │     ├─ 分布画布 [A712] - Canvas；悬停、点击、拖动和双击
-│     │     └─ 区段详情 [A713] - 轨道名称、起止行号和命中行数
-│     └─ 右侧纵向功能栏 [A682] - Div + Button
+│  └─ 当前文件路径 [A014] - Breadcrumb（Button 与 ChevronRight 组合）
+│     ├─ 路径节点 [A648] - Button；可重复，按原生路径标识
+│     │  └─ 路径右键菜单 [A649] - ContextMenu + PopupMenu
+│     │     ├─ 打开目录其他文件 [A690] - PopupMenuItem；先收起菜单，再打开原生多选文件选择框
+│     │     ├─ 打开目录 [A651] - PopupMenuItem；使用设置中的目录打开命令
+│     │     └─ 目录中查找 [A652] - PopupMenuItem；切换目录搜索范围
+│     └─ 复制文件路径 [A603] - Clipboard
+├─ CenterWorkspace [A675] - Div
+│  ├─ DocumentTabBar [A016] - TabBar
+│  │  ├─ WorkspaceTabTrack [A513] - Div
+│  │  │  ├─ DocumentTab [A017] - Tab
+│  │  │  │  ├─ 文件图标 [A367] - Svg
+│  │  │  │  ├─ 标签拖动命中区 [A136] - Tab
+│  │  │  │  ├─ 标签前插入目标 [A137] - Tab
+│  │  │  │  ├─ 标签右键命中层 [A145] - Div
+│  │  │  │  │  └─ 标签操作菜单 [A120] - PopupMenu
+│  │  │  │  │     ├─ 关闭此标签 [A121] - PopupMenuItem
+│  │  │  │  │     ├─ 关闭其他标签 [A122] - PopupMenuItem
+│  │  │  │  │     ├─ 关闭左侧标签 [A123] - PopupMenuItem
+│  │  │  │  │     ├─ 关闭右侧标签 [A124] - PopupMenuItem
+│  │  │  │  │     ├─ 关闭所有标签 [A125] - PopupMenuItem
+│  │  │  │  │     ├─ 复制完整路径 [A126] - PopupMenuItem
+│  │  │  │  │     ├─ 打开所在目录 [A127] - PopupMenuItem
+│  │  │  │  │     ├─ 复制到新窗口 [A141] - PopupMenuItem
+│  │  │  │  │     ├─ 移动到新窗口 [A142] - PopupMenuItem
+│  │  │  │  │     ├─ 移动到另一窗口 [A143] - PopupMenuItem
+│  │  │  │  │     ├─ 复制到另一窗口 [A144] - PopupMenuItem
+│  │  │  │  │     ├─ 重命名标签 [A131] - PopupMenuItem
+│  │  │  │  │     └─ 恢复标签名称 [A132] - PopupMenuItem
+│  │  │  │  └─ 关闭此标签 [A018] - Button
+│  │  │  ├─ NewWorkspaceTab [A435] - Tab
+│  │  │  │  └─ 关闭此标签 [A018] - Button
+│  │  │  └─ 标签末端放置区 [A138] - Div
+│  │  │     └─ 新建标签页 [A436] - Button
+│  │  ├─ 所有标签菜单 [A490] - Button
+│  │  └─ 标签拖动预览 [A139] - Div
+│  └─ WorkspaceBody [A004] - Div
+│     └─ DocumentSplit [A024] - Resizable
+│        ├─ 正文可调面板 [A514] - ResizablePanel
+│        │  ├─ NewTabWorkspace [A019] - Div
+│        │  │  └─ EmptyWorkspaceScroll [A080] - Div
+│        │  │     ├─ 空状态标题区 [A021] - Div
+│        │  │     ├─ 打开日志文件 [A023] - Button
+│        │  │     ├─ PinnedFiles [A076] - Div
+│        │  │     │  ├─ 收藏文件标题 [A077] - Div
+│        │  │     │  ├─ 清空收藏 [A078] - Button
+│        │  │     │  ├─ 收藏文件项 [A079] - Button
+│        │  │     │  └─ 收藏折叠数量 [A081] - Div
+│        │  │     ├─ LastWorkspace [A070] - Div
+│        │  │     │  ├─ 上一次文件标题 [A071] - Div
+│        │  │     │  ├─ 全部打开 [A073] - Button
+│        │  │     │  ├─ 上一次文件项 [A072] - Button
+│        │  │     │  └─ 折叠数量说明 [A074] - Div
+│        │  │     └─ RecentFiles [A066] - Div
+│        │  │        ├─ 最近文件标题 [A067] - Div
+│        │  │        ├─ 查看全部 [A437] - Button
+│        │  │        ├─ 最近文件项 [A068] - Button
+│        │  │        └─ 最近文件状态 [A069] - Div
+│        │  └─ LogRegionHost [A515] - Div
+│        │     ├─ LogRegionSurface [A516] - LogRegionSurface
+│        │     │  ├─ LogDataTable [A025] - VirtualLogList
+│        │     │  │  ├─ LogicalPositionBar [A237] - Scrollbar
+│        │     │  │  ├─ 行标记列 [A051] - Div
+│        │     │  │  ├─ 行号列 [A026] - Div
+│        │     │  │  ├─ 日志列 [A027] - Div
+│        │     │  │  ├─ LogRow [A028] - VirtualLogRow
+│        │     │  │  │  ├─ ColorLabelDecoration [A165] - StyledText
+│        │     │  │  │  ├─ SearchMatchDecoration [A065] - StyledText
+│        │     │  │  │  ├─ TextSelectionDecoration [A176] - SelectableLogText
+│        │     │  │  │  └─ 行内标记覆盖层 [A562] - LogTagLayer
+│        │     │  │  │     └─ 标记交互容器 [A563] - Div
+│        │     │  │  │        └─ 日志标记 [A564] - Tag
+│        │     │  │  └─ LogHorizontalScrollbar [A474] - Scrollbar
+│        │     │  └─ WrappedLogViewport [A517] - VirtualLogList
+│        │     ├─ 页内查找栏 [A149] - Div
+│        │     │  ├─ 页内查找输入框 [A150] - Input
+│        │     │  │  ├─ 匹配大小写 [A463] - Button
+│        │     │  │  ├─ 全词匹配 [A464] - Button
+│        │     │  │  └─ 正则表达式 [A465] - Button
+│        │     │  ├─ 页内查找状态 [A154] - Div
+│        │     │  ├─ 查找上一处 [A151] - Button
+│        │     │  ├─ 查找下一处 [A152] - Button
+│        │     │  └─ 关闭页内查找 [A153] - Button
+│        │     └─ LogContextMenu [A358] - PopupMenu
+│        │        ├─ 复制 [A359] - PopupMenuItem
+│        │        ├─ 颜色标签 [A360] - PopupMenuItem
+│        │        │  ├─ 无 [A361] - PopupMenuItem
+│        │        │  ├─ 可用颜色标签 [A362] - PopupMenuItem
+│        │        │  ├─ 清除当前文件颜色 [A632] - PopupMenuItem；仅全局/目录搜索结果
+│        │        │  └─ 清除所有颜色 [A363] - PopupMenuItem
+│        │        ├─ 标记/取消标记 [A364] - PopupMenuItem
+│        │        ├─ 文字标记 [A568] - PopupMenuItem
+│        │        │  ├─ 新增标记 [A591] - PopupMenuItem
+│        │        │  ├─ 清除所有标记 [A601] - PopupMenuItem
+│        │        │  └─ 最近使用标记 [A592] - PopupMenuItem
+│        │        ├─ 编辑标记 [A569] - PopupMenuItem
+│        │        ├─ 删除标记 [A572] - PopupMenuItem
+│        │        ├─ 搜索范围摘要 [A627] - PopupMenuItem（只读）
+│        │        ├─ 设置搜索起点 [A628] - PopupMenuItem
+│        │        ├─ 设置搜索终点 [A629] - PopupMenuItem
+│        │        └─ 清除搜索限制 [A630] - PopupMenuItem
+│        ├─ 搜索可调面板 [A518] - ResizablePanel
+│        │  ├─ SearchPanel [A258] - Div
+│        │  │  ├─ SearchBar [A034] - Div
+│        │  │  │  └─ SearchControls [A057] - Div
+│        │  │  │     ├─ 当前文件结果显示模式 [A058] - Select
+│        │  │  │     │  ├─ 标记与匹配 [A059] - SelectItem
+│        │  │  │     │  ├─ 仅匹配 [A060] - SelectItem
+│        │  │  │     │  └─ 仅标记 [A061] - SelectItem
+│        │  │  │     ├─ 全局结果显示模式 [A111] - Select
+│        │  │  │     │  ├─ 标记与匹配 [A112] - SelectItem
+│        │  │  │     │  ├─ 仅匹配 [A113] - SelectItem
+│        │  │  │     │  └─ 仅标记 [A114] - SelectItem
+│        │  │  │     ├─ 区分大小写 [A036] - Button
+│        │  │  │     ├─ 正则表达式 [A037] - Button
+│        │  │  │     ├─ 过滤器 [A195] - Popover
+│        │  │  │     │  ├─ 过滤器列表 [A379] - Div
+│        │  │  │     │  │  └─ 过滤器选项 [A196] - Checkbox
+│        │  │  │     │  │     ├─ 匹配值预览 [A380] - Div
+│        │  │  │     │  │     └─ 正则标记 [A381] - Div
+│        │  │  │     │  ├─ 编辑预定义过滤器 [A197] - Button
+│        │  │  │     │  └─ 菜单边框缩放区 [A631] - Canvas；右边框、下边框与右下角
+│        │  │  │     ├─ 搜索范围 [A097] - Div
+│        │  │  │     │  ├─ 范围选择 [A471] - Button
+│        │  │  │     │  │  └─ 搜索范围菜单 [A422] - PopupMenu
+│        │  │  │     │  │     ├─ 当前文件 [A423] - PopupMenuItem
+│        │  │  │     │  │     ├─ 全局搜索 [A424] - PopupMenuItem
+│        │  │  │     │  │     └─ 目录搜索 [A426] - PopupMenuItem
+│        │  │  │     │  └─ 当前范围设置 [A472] - Button
+│        │  │  │     ├─ 搜索输入框 [A035] - Input
+│        │  │  │     │  ├─ 搜索图标 [A482] - Icon
+│        │  │  │     │  ├─ 搜索补全列表 [A255] - UniformList
+│        │  │  │     │  │  └─ 搜索补全项 [A256] - Div
+│        │  │  │     │  └─ 搜索历史菜单 [A147] - Button
+│        │  │  │     │     └─ 搜索历史项 [A148] - Div
+│        │  │  │     ├─ 执行搜索 [A039] - Button
+│        │  │  │     ├─ 清除搜索 [A038] - Button
+│        │  │  │     └─ 已提交结果状态 [A257] - Div
+│        │  │  ├─ 搜索面板空状态 [A259] - Div
+│        │  │  └─ SearchResultsRegionHost [A519] - Div
+│        │  │     ├─ SearchResultsPanel [A029] - Div
+│        │  │     │  ├─ ResultDataTable [A032] - VirtualLogList
+│        │  │     │  │  ├─ ResultVerticalScrollbar [A375] - Scrollbar
+│        │  │     │  │  └─ ResultRow [A033] - VirtualLogRow
+│        │  │     │  │     └─ 结果行标记覆盖层 [A566] - LogTagLayer
+│        │  │     │  ├─ ResultHorizontalScrollbar [A475] - Scrollbar
+│        │  │     │  └─ ResultContextMenu [A260] - PopupMenu
+│        │  │     │     ├─ 公共日志命令 [A365] - PopupMenuItem
+│        │  │     │     ├─ 新标签打开结果 [A115] - PopupMenuItem
+│        │  │     │     └─ 保存结果 [A116] - PopupMenuItem
+│        │  │     ├─ GlobalSearchResultsPanel [A098] - Div
+│        │  │     │  ├─ GlobalResultDataTable [A101] - VirtualLogList
+│        │  │     │  │  ├─ GlobalResultVerticalScrollbar [A377] - Scrollbar
+│        │  │     │  │  ├─ GlobalFileGroup [A492] - GlobalSearchGroupHeader
+│        │  │     │  │  └─ GlobalResultRow [A493] - VirtualLogRow
+│        │  │     │  │     └─ 全局结果标记覆盖层 [A567] - LogTagLayer
+│        │  │     │  ├─ GlobalResultHorizontalScrollbar [A476] - Scrollbar
+│        │  │     │  └─ GlobalResultContextMenu [A261] - PopupMenu
+│        │  │     │     ├─ 公共日志命令 [A366] - PopupMenuItem
+│        │  │     │     ├─ 新标签打开全局结果 [A117] - PopupMenuItem
+│        │  │     │     ├─ 按时间合并 [A194] - PopupMenuItem
+│        │  │     │     └─ 保存全局结果 [A118] - PopupMenuItem
+│        │  │     └─ 页内查找栏 [A149] - Div
+│        │  └─ SearchPanelResizeHitArea [A481] - Div
+│        └─ SearchPanelResizeEventLayer [A520] - Canvas
 ├─ StatusBar [A007] - StatusBar
-│  ├─ 新增搜索标签 [A657] - 状态栏最左侧固定 + Button；新增并聚焦空白搜索，不随标签滚动
-│  ├─ 搜索标签栏 [A653] - 当前搜索范围的标签组；占用中间可伸缩区域
+│  ├─ 新增搜索标签 [A657] - 固定 + Button；菜单选择当前文件、全局或目录搜索，不随标签滚动
+│  ├─ 搜索标签栏 [A653] - 统一显示单文件、全局和目录标签；占用中间可伸缩区域
 │  │  └─ 搜索标签轨道 [A654] - 基础 Tabs；横向滚动，活动标签开口朝上，与上方结果区衔接
-│  │     └─ 搜索标签 [A655，可重复] - 基础 Tab；所有标签顶部无横线，活动项仅保留左右和底边，稳定搜索身份，双击重命名，中键关闭（至少保留一个），组内拖动排序
-│  │        └─ 关闭搜索标签 [A656，可重复] - Button；只剩一个时禁用
+│  │     └─ 搜索标签 [A655，可重复] - 基础 Tab；所有标签顶部无横线，活动项仅保留左右和底边，稳定搜索身份，双击重命名，中键关闭，统一轨道拖动排序
+│  │        └─ 关闭搜索标签 [A656，可重复] - Button；文件最后一个触发文件关闭流程，全局/目录可清空
+│  ├─ 收起 / 展开搜索标签栏 [A804] - 固定 Button；独立控制横向轨道
+│  ├─ 所有搜索标签 [A805] - Button + 可搜索 PopupMenu；激活与逐项关闭
 │  ├─ 文件大小 [A356] - Div
-│  ├─ 编码菜单 [A184] - Button
-│  │  └─ 编码菜单弹层 [A185] - PopupMenu
-│  │     ├─ 当前编码 [A186] - PopupMenuItem
-│  │     ├─ 重新检测并加载 [A187] - PopupMenuItem
-│  │     └─ 复制编码名称 [A188] - PopupMenuItem
+│  ├─ 编码文字 [A184] - Div；静态显示，操作位于顶部编码菜单
 │  ├─ 行位置 [A357] - Div
 │  ├─ 选择与标记/核心版本 [A009] - Div
 │  └─ 最近通知 [A634] - Button
@@ -389,99 +295,184 @@ AppShell [A001] - Root
 │  │     └─ 添加或保存 [A590] - Button
 │  ├─ 转到行对话框 [A049] - Dialog；内容上下留出输入焦点环空间，确认后选中并居中正文行
 │  ├─ 清除历史确认 [A083] - AlertDialog
-│  ├─ 设置对话框 [A094] - Dialog
-│  │  ├─ 设置分类侧栏 [A309] - Sidebar
-│  │  │  ├─ 设置搜索 [A310] - Input
-│  │  │  └─ 分类导航 [A311] - SidebarMenu
-│  │  │     ├─ 常规 [A312] - SidebarMenuItem
-│  │  │     ├─ 网络 [A389] - SidebarMenuItem
-│  │  │     ├─ 外观 [A313] - SidebarMenuItem
-│  │  │     ├─ 搜索 [A314] - SidebarMenuItem
-│  │  │     ├─ 滚动与交互 [A315] - SidebarMenuItem
-│  │  │     ├─ 存储 [A317] - SidebarMenuItem
-│  │  │     ├─ 快捷键 [A318] - SidebarMenuItem
-│  │  │     ├─ 高级 [A316] - SidebarMenuItem
-│  │  │     └─ 关于 [A395] - SidebarMenuItem
-│  │  └─ 设置详情 [A319] - Div
-│  │     ├─ 语言 [A466] - RadioGroup
-│  │     │  ├─ 简体中文 [A488] - Radio
-│  │     │  └─ English [A489] - Radio
-│  │     ├─ 远程服务 [A390] - Div
-│  │     │  ├─ 服务器地址 [A391] - Input
-│  │     │  ├─ 用户名 [A392] - Input
-│  │     │  ├─ 保存并测试 [A393] - Button
-│  │     │  └─ 连接状态 [A394] - Div
-│  │     ├─ 界面主题 [A102] - RadioGroup
-│  │     │  ├─ 跟随系统 [A103] - Radio
-│  │     │  ├─ 晨雾浅色 [A104] - Radio
-│  │     │  └─ 深海夜色 [A105] - Radio
-│  │     ├─ 搜索工具栏外观 [A556] - Div
-│  │     │  ├─ 控件高度 [A557] - Slider
-│  │     │  └─ 文字大小 [A558] - Slider
-│  │     ├─ 搜索输入框外观 [A559] - Div
-│  │     │  └─ 文字大小 [A561] - Slider
-│  │     ├─ 显示行号 [A095] - Switch
-│  │     ├─ 行号行间分隔线 [A308] - Switch
-│  │     ├─ 行号栏宽度 [A299] - Slider
-│  │     ├─ 行号文字颜色 [A300] - ColorPicker
-│  │     ├─ 恢复行号文字主题色 [A301] - Button
-│  │     ├─ 行号背景色 [A302] - ColorPicker
-│  │     ├─ 恢复行号背景主题色 [A303] - Button
-│  │     ├─ 日志分隔线 [A096] - Switch
-│  │     ├─ 日志级别着色 [A177] - Switch
-│  │     ├─ 日志字体 [A163] - Select（可搜索的本机字体列表）
-│  │     ├─ 日志字号 [A161] - Slider
-│  │     ├─ 日志行距 [A162] - Slider
-│  │     ├─ 搜索结果 [A249] - Div
-│  │     │  ├─ 区分大小写 [A253] - Switch
-│  │     │  ├─ 使用正则表达式 [A254] - Switch
-│  │     │  ├─ 最大搜索结果数 [A250] - NumberInput
-│  │     │  └─ 高亮匹配文字 [A251] - Switch
-│  │     ├─ 搜索历史管理 [A382] - Div
-│  │     │  ├─ 历史筛选 [A383] - Input
-│  │     │  ├─ 历史计数 [A384] - Div
-│  │     │  ├─ 清空全部 [A385] - Button
-│  │     │  └─ 历史列表 [A386] - UniformList
-│  │     │     └─ 历史管理项 [A387] - Div
-│  │     │        └─ 删除历史项 [A388] - Button
-│  │     ├─ 文件与标签 [A246] - Div
-│  │     │  ├─ 显示完整路径 [A247] - Switch
-│  │     │  ├─ 关闭标签前确认 [A248] - Switch
-│  │     │  └─ 打开目录命令 [A298] - Input
-│  │     ├─ 滚动与动态效果 [A240] - Div
-│  │     │  ├─ 按完整日志行滚动 [A241] - Switch
-│  │     │  ├─ 每次滚动行数 [A242] - Slider
-│  │     │  ├─ 自动换行仍按行滚动 [A243] - Switch
-│  │     │  ├─ 像素滚动距离 [A244] - Slider
-│  │     │  ├─ 分词边界字符 [A252] - Input
-│  │     │  └─ 减少动态效果 [A245] - Switch
-│  │     ├─ 索引缓存设置组 [A189] - Div
-│  │     │  ├─ 缓存大小 [A190] - Div
-│  │     │  ├─ 打开缓存文件夹 [A191] - Button
-│  │     │  ├─ 清理缓存 [A192] - Button
-│  │     │  └─ 缓存操作状态 [A193] - Div
-│  │     ├─ 应用图标 [A608] - Div
-│  │     │  └─ 内置图标选择 [A609] - RadioGroup
-│  │     │     └─ 图标选项 [A610] - Radio（四款固定选项）
-│  │     │        └─ 图标预览 [A611] - Img
-│  │     ├─ 应用日志 [A477] - Div
-│  │     │  ├─ 日志等级 [A478] - Select
-│  │     │  ├─ 导出日志 [A479] - Button
-│  │     │  └─ 日志状态 [A480] - Div
-│  │     ├─ 快捷键设置 [A155] - Div
-│  │     │  └─ 快捷键列表 [A156] - Div
-│  │     │     └─ 快捷键操作项 [A157] - Div
-│  │     │        ├─ 快捷键录入框 [A158] - Input
-│  │     │        ├─ 恢复默认快捷键 [A159] - Button
-│  │     │        └─ 快捷键冲突 [A521] - Div
-│  │     └─ 关于信息 [A396] - Div
-│  │        ├─ 应用摘要 [A397] - Div
-│  │        ├─ 版本与构建 [A398] - DescriptionList
-│  │        ├─ 技术栈 [A399] - DescriptionList
-│  │        ├─ 主要开源库 [A400] - DescriptionList
-│  │        ├─ GitHub 仓库 [A401] - Link
-│  │        └─ 作者与许可 [A402] - DescriptionList
-│  ├─ 高亮配置对话框 [A167] - Dialog
+│  ├─ 预定义过滤器对话框 [A198] - Dialog
+│  │  ├─ 标题区 [A442] - DialogTitle
+│  │  ├─ 本地 / 云端页签 [A211] - TabBar
+│  │  ├─ 本地过滤器面板 [A443] - Div
+│  │  │  ├─ 本地工具栏 [A444] - Div
+│  │  │  │  ├─ 添加过滤器 [A199] - BaseButton
+│  │  │  │  ├─ 分享 [A445] - Button
+│  │  │  │  ├─ 删除 [A470] - Button
+│  │  │  │  ├─ 导入过滤器 [A200] - Button
+│  │  │  │  └─ 导出过滤器 [A201] - Button
+│  │  │  └─ 本地过滤器表格 [A202] - Div
+│  │  │     ├─ 全选本地过滤器 [A468] - Checkbox
+│  │  │     ├─ 本地表体滚动视口 [A446] - Div
+│  │  │     │  └─ 本地过滤器行 [A203] - Div
+│  │  │     │     ├─ 选择本地过滤器 [A469] - Checkbox
+│  │  │     │     ├─ 行摘要按钮 [A455] - BaseButton
+│  │  │     │     │  └─ 类型徽标 [A448] - Div
+│  │  │     │     ├─ 首次分享 [A449] - BaseButton
+│  │  │     │     └─ 删除过滤器 [A209] - BaseButton
+│  │  │     └─ 本地表格滚动条 [A447] - Scrollbar
+│  │  ├─ 过滤器分享弹窗 [A220] - Dialog
+│  │  ├─ 本地过滤器详情弹窗 [A456] - Dialog
+│  │  │  ├─ 本地详情标题 [A457] - DialogTitle
+│  │  │  ├─ 本地详情页签 [A522] - TabBar
+│  │  │  ├─ 本地详情表单 [A450] - Div
+│  │  │  │  ├─ 名称 [A205] - Input
+│  │  │  │  ├─ 匹配值 [A207] - Input
+│  │  │  │  ├─ 备注 [A206] - Input
+│  │  │  │  └─ 正则 / 允许共创 [A208] - Switch
+│  │  │  ├─ 完整 UUID [A210] - Div
+│  │  │  └─ 本地详情操作栏 [A458] - Div
+│  │  ├─ 云端过滤器面板 [A212] - Div
+│  │  │  ├─ 云端连接面板 [A213] - Div
+│  │  │  ├─ 云端工具栏 [A451] - Div
+│  │  │  │  ├─ 连接 / 重新连接 / 断开 [A214] - Button
+│  │  │  │  ├─ 搜索与排序 [A215] - Div
+│  │  │  │  └─ 下载 / 更新所选 [A218] - Button
+│  │  │  ├─ 云端过滤器表格 [A216] - Div
+│  │  │  │  ├─ 云端表体滚动视口 [A452] - Div
+│  │  │  │  │  └─ 云端过滤器行 [A217] - Div
+│  │  │  │  └─ 云端表格滚动条 [A453] - Scrollbar
+│  │  │  ├─ 云端分页 [A454] - Div
+│  │  │  └─ 离线目录状态 [A238] - Div
+│  │  ├─ 云端过滤器详情弹窗 [A459] - Dialog
+│  │  │  ├─ 云端详情标题 [A460] - DialogTitle
+│  │  │  ├─ 云端详情页签 [A523] - TabBar
+│  │  │  ├─ 云端详情内容 [A461] - Div
+│  │  │  │  ├─ 下载 / 更新 / 合并 [A221] - Button
+│  │  │  │  ├─ 提交本地修改 [A219] - Button
+│  │  │  │  ├─ 修订冲突提示 [A222] - Div
+│  │  │  │  └─ 删除云端分享 [A224] - BaseButton
+│  │  │  ├─ 修订历史 / 快照 [A223] - Div
+│  │  │  └─ 云端详情操作栏 [A462] - Div
+│  │  │     └─ 保存云端修改 [A661] - Button；按权限与草稿变化启用
+│  │  ├─ 过滤器冲突页面 [A467] - Dialog
+│  │  └─ 固定底栏 [A370] - DialogFooter
+│  ├─ 全局搜索文件对话框 [A494] - Dialog
+│  │  ├─ 参与文件计数 [A106] - Div
+│  │  ├─ 全选文件 [A107] - Button
+│  │  ├─ 清空文件 [A108] - Button
+│  │  ├─ 参与文件列表 [A109] - Div
+│  │     └─ 参与文件项 [A110] - Checkbox
+│  │  └─ 保存 / 取消 [A433] - DialogFooter
+│  ├─ 目录搜索设置对话框 [A428] - Dialog
+│  │  ├─ 选择搜索目录 [A429] - Button
+│  │  ├─ 文件类型 [A430] - Checkbox
+│  │  │  └─ 文件后缀 [A491] - Input
+│  │  ├─ 包含子目录 [A431] - Checkbox
+│  │  ├─ 包含隐藏目录 [A432] - Checkbox
+│  │  └─ 保存 / 取消 [A434] - DialogFooter
+│  └─ 重命名标签对话框 [A133] - Dialog
+│     ├─ 标签名称输入框 [A134] - Input
+│     └─ 空名称校验 [A135] - Div
+├─ SheetLayer [A043] - Root
+│  └─ 最近通知面板 [A635] - Right Sheet；覆盖窗口全高
+│     ├─ 通知状态说明 [A636] - Div
+│     ├─ 暂无通知 [A637] - Div
+│     ├─ 通知消息 [A638] - Div
+│     │  ├─ 通知时间 [A639] - Div
+│     │  └─ 通知内容 [A640] - Div
+│     └─ 清除通知 [A641] - Button
+└─ NotificationLayer [A044] - Root
+
+SettingsWindow [A094] - 独立原生 Window + Root；进程内共享，立即显示并记住尺寸
+├─ 设置标题栏 [A800] - TitleBar；系统关闭与缩放
+├─ 设置分类侧栏 [A309] - Sidebar
+│  ├─ 设置搜索 [A310] - Input
+│  └─ 分类导航 [A311] - SidebarMenu
+│     ├─ 常规 [A312] - SidebarMenuItem
+│     ├─ 网络 [A389] - SidebarMenuItem
+│     ├─ 外观 [A313] - SidebarMenuItem
+│     ├─ 高亮 [A801] - SidebarMenuItem
+│     ├─ 搜索 [A314] - SidebarMenuItem
+│     ├─ 历史 [A802] - SidebarMenuItem
+│     ├─ 存储 [A317] - SidebarMenuItem
+│     ├─ 快捷键 [A318] - SidebarMenuItem
+│     ├─ 高级 [A316] - SidebarMenuItem
+│     └─ 关于 [A395] - SidebarMenuItem
+├─ 设置详情 [A319] - Div
+│  ├─ 语言 [A466] - RadioGroup
+│  │  ├─ 简体中文 [A488] - Radio
+│  │  └─ English [A489] - Radio
+│  ├─ 远程服务 [A390] - Div
+│  │  ├─ 服务器地址 [A391] - Input
+│  │  ├─ 用户名 [A392] - Input
+│  │  ├─ 保存并测试 [A393] - Button
+│  │  └─ 连接状态 [A394] - Div
+│  ├─ 界面主题 [A102] - RadioGroup
+│  │  ├─ 跟随系统 [A103] - Radio
+│  │  ├─ 晨雾浅色 [A104] - Radio
+│  │  └─ 深海夜色 [A105] - Radio
+│  ├─ 搜索工具栏外观 [A556] - Div
+│  │  ├─ 控件高度 [A557] - Slider
+│  │  └─ 文字大小 [A558] - Slider
+│  ├─ 搜索输入框外观 [A559] - Div
+│  │  └─ 文字大小 [A561] - Slider
+│  ├─ 显示行号 [A095] - Switch
+│  ├─ 行号行间分隔线 [A308] - Switch
+│  ├─ 行号栏宽度 [A299] - Slider
+│  ├─ 行号文字颜色 [A300] - ColorPicker
+│  ├─ 恢复行号文字主题色 [A301] - Button
+│  ├─ 行号背景色 [A302] - ColorPicker
+│  ├─ 恢复行号背景主题色 [A303] - Button
+│  ├─ 日志分隔线 [A096] - Switch
+│  ├─ 日志级别着色 [A177] - Switch
+│  ├─ 日志字体 [A163] - Select（可搜索的本机字体列表）
+│  ├─ 日志字号 [A161] - Slider
+│  ├─ 日志行距 [A162] - Slider
+│  ├─ 搜索结果 [A249] - Div
+│  │  ├─ 区分大小写 [A253] - Switch
+│  │  ├─ 使用正则表达式 [A254] - Switch
+│  │  ├─ 最大搜索结果数 [A250] - NumberInput
+│  │  └─ 高亮匹配文字 [A251] - Switch
+│  ├─ 搜索历史管理 [A382] - Div
+│  │  ├─ 历史筛选 [A383] - Input
+│  │  ├─ 历史计数 [A384] - Div
+│  │  ├─ 清空全部 [A385] - Button
+│  │  └─ 历史列表 [A386] - UniformList
+│  │     └─ 历史管理项 [A387] - Div
+│  │        └─ 删除历史项 [A388] - Button
+│  ├─ 文件与标签 [A246] - Div
+│  │  ├─ 显示完整路径 [A247] - Switch
+│  │  ├─ 关闭标签前确认 [A248] - Switch
+│  │  └─ 打开目录命令 [A298] - Input
+│  ├─ 滚动与动态效果 [A240] - Div
+│  │  ├─ 按完整日志行滚动 [A241] - Switch
+│  │  ├─ 每次滚动行数 [A242] - Slider
+│  │  ├─ 自动换行仍按行滚动 [A243] - Switch
+│  │  ├─ 像素滚动距离 [A244] - Slider
+│  │  ├─ 分词边界字符 [A252] - Input
+│  │  └─ 减少动态效果 [A245] - Switch
+│  ├─ 索引缓存设置组 [A189] - Div
+│  │  ├─ 缓存大小 [A190] - Div
+│  │  ├─ 打开缓存文件夹 [A191] - Button
+│  │  ├─ 清理缓存 [A192] - Button
+│  │  └─ 缓存操作状态 [A193] - Div
+│  ├─ 应用图标 [A608] - Div
+│  │  └─ 内置图标选择 [A609] - RadioGroup
+│  │     └─ 图标选项 [A610] - Radio（四款固定选项）
+│  │        └─ 图标预览 [A611] - Img
+│  ├─ 应用日志 [A477] - Div
+│  │  ├─ 日志等级 [A478] - Select
+│  │  ├─ 导出日志 [A479] - Button
+│  │  └─ 日志状态 [A480] - Div
+│  ├─ 快捷键设置 [A155] - Div
+│  │  └─ 快捷键列表 [A156] - Div
+│  │     └─ 快捷键操作项 [A157] - Div
+│  │        ├─ 快捷键录入框 [A158] - Input
+│  │        ├─ 恢复默认快捷键 [A159] - Button
+│  │        └─ 快捷键冲突 [A521] - Div
+│  ├─ 关于信息 [A396] - Div
+│  │  ├─ 应用摘要 [A397] - Div
+│  │  ├─ 版本与构建 [A398] - DescriptionList
+│  │  ├─ 技术栈 [A399] - DescriptionList
+│  │  ├─ 主要开源库 [A400] - DescriptionList
+│  │  ├─ GitHub 仓库 [A401] - Link
+│  │  └─ 作者与许可 [A402] - DescriptionList
+│  ├─ 高亮编辑页 [A167] - ColorLabelsDialog；嵌入设置高亮分类
 │  │  ├─ 高亮分类页签 [A495] - TabBar
 │  │  ├─ 日志着色面板 [A496] - 左侧分组，右侧规则；单组选用
 │  │  │  ├─ 着色分组列表 [A693] - 独立滚动；统一分组行与激活勾选；选组仅切换编辑对象
@@ -563,86 +554,10 @@ AppShell [A001] - Root
 │  │  │  │     └─ 下划线 [A624] - Checkbox
 │  │  │  └─ 固定匹配预览 [A625] - Div
 │  │  │     └─ 搜索匹配 / 页内查找示例 [A626] - StyledText
-│  │  ├─ 保存错误 [A552] - Div
-│  │  └─ 固定操作区 [A553] - DialogFooter
-│  │     ├─ 取消 [A554] - Button
-│  │     └─ 保存 [A555] - Button
-│  ├─ 预定义过滤器对话框 [A198] - Dialog
-│  │  ├─ 标题区 [A442] - DialogTitle
-│  │  ├─ 本地 / 云端页签 [A211] - TabBar
-│  │  ├─ 本地过滤器面板 [A443] - Div
-│  │  │  ├─ 本地工具栏 [A444] - Div
-│  │  │  │  ├─ 添加过滤器 [A199] - BaseButton
-│  │  │  │  ├─ 分享 [A445] - Button
-│  │  │  │  ├─ 删除 [A470] - Button
-│  │  │  │  ├─ 导入过滤器 [A200] - Button
-│  │  │  │  └─ 导出过滤器 [A201] - Button
-│  │  │  └─ 本地过滤器表格 [A202] - Div
-│  │  │     ├─ 全选本地过滤器 [A468] - Checkbox
-│  │  │     ├─ 本地表体滚动视口 [A446] - Div
-│  │  │     │  └─ 本地过滤器行 [A203] - Div
-│  │  │     │     ├─ 选择本地过滤器 [A469] - Checkbox
-│  │  │     │     ├─ 行摘要按钮 [A455] - BaseButton
-│  │  │     │     │  └─ 类型徽标 [A448] - Div
-│  │  │     │     ├─ 首次分享 [A449] - BaseButton
-│  │  │     │     └─ 删除过滤器 [A209] - BaseButton
-│  │  │     └─ 本地表格滚动条 [A447] - Scrollbar
-│  │  ├─ 过滤器分享弹窗 [A220] - Dialog
-│  │  ├─ 本地过滤器详情弹窗 [A456] - Dialog
-│  │  │  ├─ 本地详情标题 [A457] - DialogTitle
-│  │  │  ├─ 本地详情页签 [A522] - TabBar
-│  │  │  ├─ 本地详情表单 [A450] - Div
-│  │  │  │  ├─ 名称 [A205] - Input
-│  │  │  │  ├─ 匹配值 [A207] - Input
-│  │  │  │  ├─ 备注 [A206] - Input
-│  │  │  │  └─ 正则 / 允许共创 [A208] - Switch
-│  │  │  ├─ 完整 UUID [A210] - Div
-│  │  │  └─ 本地详情操作栏 [A458] - Div
-│  │  ├─ 云端过滤器面板 [A212] - Div
-│  │  │  ├─ 云端连接面板 [A213] - Div
-│  │  │  ├─ 云端工具栏 [A451] - Div
-│  │  │  │  ├─ 连接 / 重新连接 / 断开 [A214] - Button
-│  │  │  │  ├─ 搜索与排序 [A215] - Div
-│  │  │  │  └─ 下载 / 更新所选 [A218] - Button
-│  │  │  ├─ 云端过滤器表格 [A216] - Div
-│  │  │  │  ├─ 云端表体滚动视口 [A452] - Div
-│  │  │  │  │  └─ 云端过滤器行 [A217] - Div
-│  │  │  │  └─ 云端表格滚动条 [A453] - Scrollbar
-│  │  │  ├─ 云端分页 [A454] - Div
-│  │  │  └─ 离线目录状态 [A238] - Div
-│  │  ├─ 云端过滤器详情弹窗 [A459] - Dialog
-│  │  │  ├─ 云端详情标题 [A460] - DialogTitle
-│  │  │  ├─ 云端详情页签 [A523] - TabBar
-│  │  │  ├─ 云端详情内容 [A461] - Div
-│  │  │  │  ├─ 下载 / 更新 / 合并 [A221] - Button
-│  │  │  │  ├─ 提交本地修改 [A219] - Button
-│  │  │  │  ├─ 修订冲突提示 [A222] - Div
-│  │  │  │  └─ 删除云端分享 [A224] - BaseButton
-│  │  │  ├─ 修订历史 / 快照 [A223] - Div
-│  │  │  └─ 云端详情操作栏 [A462] - Div
-│  │  │     └─ 保存云端修改 [A661] - Button；按权限与草稿变化启用
-│  │  ├─ 过滤器冲突页面 [A467] - Dialog
-│  │  └─ 固定底栏 [A370] - DialogFooter
-│  ├─ 全局搜索文件对话框 [A494] - Dialog
-│  │  ├─ 参与文件计数 [A106] - Div
-│  │  ├─ 全选文件 [A107] - Button
-│  │  ├─ 清空文件 [A108] - Button
-│  │  ├─ 参与文件列表 [A109] - Div
-│  │     └─ 参与文件项 [A110] - Checkbox
-│  │  └─ 保存 / 取消 [A433] - DialogFooter
-│  ├─ 目录搜索设置对话框 [A428] - Dialog
-│  │  ├─ 选择搜索目录 [A429] - Button
-│  │  ├─ 文件类型 [A430] - Checkbox
-│  │  │  └─ 文件后缀 [A491] - Input
-│  │  ├─ 包含子目录 [A431] - Checkbox
-│  │  ├─ 包含隐藏目录 [A432] - Checkbox
-│  │  └─ 保存 / 取消 [A434] - DialogFooter
-│  ├─ 重命名标签对话框 [A133] - Dialog
-│  │  ├─ 标签名称输入框 [A134] - Input
-│  │  └─ 空名称校验 [A135] - Div
-│  └─ 文件历史对话框 [A085] - Dialog
+│  │  └─ 保存错误 [A552] - Div
+│  └─ 文件历史与临时结果页 [A085] - HistoryDialog；嵌入设置历史分类
 │     ├─ 历史筛选 [A086] - Input
-│     ├─ 文件记录 / 临时搜索结果 [A228] - Button
+│     ├─ 文件记录 / 临时搜索结果 / 搜索历史 [A228] - Button 组选项
 │     ├─ 历史计数/安全说明 [A087] - Div
 │     ├─ 清除历史 [A082] - Button
 │     ├─ 历史记录列表 [A088] - Div
@@ -658,52 +573,19 @@ AppShell [A001] - Root
 │        │  ├─ 临时结果项 [A230] - Div
 │        │  └─ 删除临时结果 [A231] - Button
 │        └─ 临时结果滚动条 [A441] - Scrollbar
-├─ SheetLayer [A043] - Root
-│  └─ 最近通知面板 [A635] - Right Sheet
-│     ├─ 通知状态说明 [A636] - Div
-│     ├─ 暂无通知 [A637] - Div
-│     ├─ 通知消息 [A638] - Div
-│     │  ├─ 通知时间 [A639] - Div
-│     │  └─ 通知内容 [A640] - Div
-│     └─ 清除通知 [A641] - Button
-└─ NotificationLayer [A044] - Root
+└─ 设置操作栏 [A553] - Div
+   ├─ 取消 [A554] - Button
+   └─ 保存 [A555] - Button
 ```
 
 控件编号是稳定身份，不与渲染顺序或集合下标绑定。同一编号只能定义一个语义控件；A018 和 A149 这类在互斥宿主中重复挂载的节点仍是同一个控件定义，其他位置只允许交叉引用。
 
 ## 控件备注
 
-### 左右侧边栏与日志导航
+### 文档工作区
 
-- 收藏、历史记录、分钟导航和日志着色列表条目不显示 Tooltip；功能图标及操作按钮保留提示。
-
-- 收藏、历史记录和分钟导航的公共列表（含条目与空白区域）不响应右键聚焦，右键也不打开文件、跳转日志或展开分组；左键与键盘操作保持原有行为。
-
-- 侧栏虚拟按钮列表（收藏、历史、分钟导航和日志着色）在滚动列表内部统一预留四周焦点框空间，避免首尾项与左右边缘的外圈被列表裁切；保持原行高、列表身份和滚动位置。工具栏、错误重试区和底部操作区保留焦点框留白，并禁止被列表挤压高度。文件树与垂直标签沿用各自的选中和焦点样式。
-
-- `[A663]` 位于打开按钮左侧，`[A664]` 位于工具栏最右侧。首次启动两侧均收起；关闭时图标栏与内容一起隐藏，重新打开恢复活动功能与宽度。
-- `[A665]` 使用现有 `Resizable` 组合；中央保留文档标签、正文与搜索分区，状态栏仍贯穿底部。侧栏内容默认 18rem，可在 8–48rem 调整，外侧图标栏为 2.25rem，功能图标为 0.875rem，按钮点击区域为 1.75rem 方形；统一使用 Lucide 开源图标。图标栏与内容区共用标题栏、工具栏的现有窗口背景材质，仅在侧栏外层绘制一次，不单独配色。窗口不足时先缩小侧栏，再临时隐藏右侧、左侧，保留用户保存的宽度。
-- `[A667]`、`[A682]` 每侧只显示一个活动功能。六个常驻功能及启用后的“标签页”功能都可在同一窗口内拖动排序或跨侧移动；内容区末尾和关闭侧的工具栏按钮也接收拖放。空侧栏可以重新打开接收功能。菜单提供移到另一侧、上移、下移、关闭及恢复默认布局；移动保持功能实体、滚动和展开状态。
-- `[A670]` 展示设备文件树：macOS/Linux 从 `/` 浏览，Windows 展示盘符并补充显式访问的 UNC 共享根；未打开日志也可浏览。只在展开目录或定位路径时后台读取一层，默认过滤点号隐藏项及 Windows 隐藏属性，当前文件和显式定位所需的隐藏节点例外可见。首次仅展开当前文件祖先路径；之后同目录、跨目录切换均保留手动展开状态，目标已可见时直接选中并滚入视口，不重新枚举或重建。侧栏隐藏时只更新定位目标，重新显示时定位最新活动文件；标签切换不打开侧栏、不转移焦点。双击文件或 Enter 沿用现有打开流程；目录链接按需展开并阻止祖先循环。目录缓存独立于日志内容版本，保留到窗口关闭；没有自动目录监听或跨启动树缓存。`[A671]` 刷新设备根和展开目录、使其他目录缓存失效，更新期间保留已有画面；`[A672]` 折叠所有目录。`[A691]` 对文件使用设置命令的文件参数语义，对目录打开自身，配置留空时使用系统默认目录打开方式；失败通过窗口通知反馈。`[A692]` 允许重试目录读取或定位失败；目录加载、空目录和读取错误在对应节点显示，定位缓存缺项时只补查该父目录一次。
-- `[A670]` 文件树保留单行完整文件名，长文件名或深层缩进超过侧栏宽度时可横向滚动，滚动条位于文件树底边，与纵向虚拟列表共用滚动状态。内容宽度按展开节点的实际文字宽度、缩进和图标间距在后台测量；展开、折叠及字体缩放后更新，不在滚动渲染时扫描文件系统。
-- `[A673]` 复用现有收藏，`[A674]` 使用 Lucide `rotate-ccw-clock` 回溯时钟图标，读取完整历史会话，不受首页最近 8 项限制；现有历史管理窗口继续可用。两类条目均采用固定高度双行布局，文件名与路径分别设置行高、禁止纵向压缩，并保留上下留白；长文本单行省略，列表条目不显示悬停提示。
-- `[A683]` 位于文件标签和新标签页右键菜单末尾，切换垂直模式，模式随侧边栏布局保存，旧布局默认为关闭。开启时展开左侧并激活 `[A684]`，顶部 `[A016]` 隐藏；取消勾选恢复顶部标签栏。顶部标签栏仅由垂直模式开关控制；切换到其他侧栏功能、关闭侧栏或因窗口宽度临时隐藏侧栏时，仍保持垂直模式，不恢复顶部标签栏；重新选择 `[A684]` 即可显示原有垂直标签列表。
-- `[A684]` 在虚拟列表 `[A685]` 外统一承载右键菜单，使菜单焦点在根布局阶段切换，避免虚拟行预绘制过程中改变焦点而重复登记辅助功能焦点。按右键按下位置与可见行边界锁定标签身份；文件、新标签页与末端区域沿用各自菜单，其他空白区域不生成菜单。关闭菜单继续由 PopupMenu 恢复此前焦点，菜单命令仍针对右键目标。
-- `[A684]` 初次开启放在左侧，可拖动纵向功能图标排序或移至右侧，也可通过侧栏菜单移动；移动后保留标签列表滚动位置，并随布局恢复。`[A685]` 按同一 Workspace 标签顺序虚拟化显示文件与新标签页。`[A686]` 通过 Tab 控件保留标签语义，与顶部标签共享标题、文件图标和关闭按钮内容，保持 Large Segmented 的字体、圆角及选中样式；每项高度为 36px，与横向标签控件一致，去除重复的上下外层留白，缩小相邻项间距，内部左右 padding 为 6px；复用激活、关闭、中键关闭、重命名、恢复名称、路径操作、窗口内排序和文件标签跨窗口移动/复制逻辑；上下方向键和 Home/End 切换标签，活动项自动滚入视口。分组关闭在垂直模式下显示“关闭上方/下方标签”，作用范围保持同一标签顺序。`[A687]` 关闭当前项，`[A688]` 使用“+”按钮新建标签并接受拖动追加，紧随最后一个标签作为同一虚拟列表的末项滚动，不固定在侧栏底部，按钮与普通标签等宽，“+”居中显示；空白新标签页仍只支持窗口内排序。 选中背景采用与横向标签栏一致的弹簧参数（响应 250ms、阻尼 0.85、停止阈值 0.1px）纵向移动；连续切换保留当前位置和速度，滚动时按源列表坐标同步，仅绘制可见行范围。动画不读取系统减少动画设置。
-
-- `[A679]` 按完整源日志的分钟分组，按首次出现顺序排列并统计带时间戳行数；无时间戳行不建组。支持行首 MM-DD、YYYY-MM-DD 和 ISO 8601 日期时间、小数秒、外层方括号，保留显式年份与时区身份，短标签存在歧义时补充年份和时区。点击定位该分钟首次出现的源行。
-- 导航索引在后台可取消地建立；可信追加重新处理旧末行后增量更新，截断、替换、编码变化或新文档建立新索引。安装结果校验文档身份与请求代次。文件树只有结构变化才在后台构建节点与预计算展开项，使用独立目录代次和树请求编号拒绝迟到安装，已有选中项按路径保留；日志内容刷新不使目录缓存失效。历史排序、分钟扫描、颜色扫描和概览区间计数仍在后台执行；预备快照在 UI 线程交换，旧快照在后台释放。快速定位取消旧树构建而保留可复用目录读取，目录完成事件短暂合并，隐藏侧栏不重建文件树。
-- `[A680]` 的侧栏入口使用 Lucide `tag` 标签图标，与日志着色的 `palette` 调色板图标区分。以独立颜色轨替代原有颜色分组、展开折叠、逐行摘要和行列表选择功能；不再启动日志摘要读取任务。仅包含当前文件显式应用的颜色标签，不包含普通关键词规则和文字注释。`[A717–A718]` 按稳定标签身份分轨显示，`[A710]` 每页最多 8 条颜色轨，轨道标题和画布按当页实际颜色数量均分宽度；不同标签在同一区段命中也不会互相覆盖。颜色加载与重试只属于 `[A714]`，文件缩略图不会启动颜色扫描或显示颜色加载状态。
-- `[A681]` 保留“文件缩略图”入口及已有布局标识，`[A711–A712]` 仅显示位置轨和搜索轨，不含颜色轨和颜色分页。轨道标题与画布等宽对齐，长名称截断并提供完整名称提示。搜索轨复用正文当前安装的搜索命中集合，跟随当前文件、全部文件和目录搜索的作用域以及搜索标签切换、清空操作；计数表示已载入结果中的命中行数，不是同一行内的匹配次数，也不推算结果上限之外的数量。
-- `[A713 / A719]` 在悬停时显示轨道名称、从 1 开始的起止行号及该区段命中行数；位置轨显示区段行数。详情区域固定高度，避免悬停文字改变画布高度。点击搜索或颜色轨优先将区段内距点击位置最近的实际命中行居中显示，空区段按源行定位。颜色轨按下左键后可继续上下拖动，从实际点击目标按当前概览比例连续移动正文视口，不在移动途中反复吸附颜色命中；松开左键（包括画布外松开）、切换面板或缩放时结束拖动。底部在悬停时也保留左键拖动操作提示。
-- 位置轨点击与拖动以鼠标所指的源行及行内位置作为正文视口中心，不再放在正文顶部，也不保留点击滑块边缘的旧抓取偏移。位置滑块及搜索／颜色轨的视口边界均独立映射正文实际可见的首尾源位置，包含首尾部分可见行的比例；自动换行使用实际测量的行高，不以屏幕中心重新对称摆放边界。取消字号级最小滑块高度，全文比例下不足一个物理像素的视口仅绘制定位细线，避免将未显示的行框入视口。正文首尾保持已有滚动边界，不为居中增加空白。导航关闭末尾跟随，保留原有行选择与侧栏焦点。
-- 文件缩略图 `[A708]` 的放大或画布双击以当前浏览中心／最近悬停位置为中心，将范围缩至四分之一；缩小逐级扩大四倍，全文按钮或 Esc 返回完整范围。范围超过 1024 行时可继续放大，最小范围为 1024 行；小文件直接按行显示。方向键、Page Up/Down、Home/End 在当前概览范围内居中定位。文件缩略图与颜色轨均支持 Ctrl+滚轮缩放：向上放大、向下缩小，按滚动距离连续调整范围，尽量保持鼠标下源行在画布上的相对位置，接近文件首尾时按边界夹取。颜色标签侧栏默认全文，不恢复原 `[A715]` 的缩放按钮和双击放大；Esc 可返回全文。两个面板底部在悬停与非悬停状态均显示 Ctrl+滚轮和 Esc 操作提示。缩放统计期间保留旧画布，完成后原子替换范围与分布。两个面板独立持有缩放范围、悬停、画布几何、焦点和后台计数任务，可同时展开，不互相覆盖。可信追加保留文件缩略图的局部范围，切换文件、截断或替换会重置。
-- 每条轨道后台汇总最多 1024 个区段，使用压缩集合区间计数，不展开命中行数组，也不额外读取全文或等待分钟／行长导航索引。绘制按实际显示高度合并区段，并保留单个稀疏命中；滚动只读取已安装计数和当前视口，不重算统计。文件缩略图在源快照、搜索集合或缩放变化时取消旧任务，以文档代次和面板请求编号拒绝迟到安装。颜色标签按稳定颜色 ID 独立缓存命中集合与全文区段统计：新增颜色仅扫描新增规则，删除颜色直接取消对应任务并移除对应缓存，未变化颜色不重新扫描或计数；某颜色的匹配规则改变时仅更新该颜色，名称和色值改变时复用原命中及计数。最多同时扫描两个颜色，完成一个就独立安装并继续处理待计算颜色；空结果同样缓存，失败重试仅处理失败或尚未完成的颜色。全文颜色分页直接组合已缓存轨道；局部缩放按压缩命中集合后台统计当前范围，不重新扫描文件，同范围未变化颜色复用区段统计，未变化页面保留原快照，新增／删除时按颜色 ID 保留仍存在的悬停目标。后台状态区固定高度，不因开始扫描而缩放整个画布；切换文件或源快照变化才清空全文缓存。
-- 侧栏顺序、活动功能、可见性和宽度通过带版本的 `ui_state` 记录保存。每个窗口独立操作，最后一次明确布局修改成为新窗口和下次启动的默认值。
-- 本次默认验证仅包含 Rust 格式和静态架构检查；真实窗口拖放、缩略图手感、缩放及大文件性能仍需运行验收。
-
-
-以下备注按布局树顺序记录。`可重复`、条件呈现、作用域和交互细节均不写入布局树本体。
+- 工作区已移除左右侧边栏、侧栏开关、垂直标签及 AI 分析入口。原控件编号停用，不复用于新控件。
+- `[A675]` 占用工具栏和状态栏之间的可用空间；顶部始终显示横向文档标签 `[A016]`，下方保留正文与搜索结果分区。
 
 - [A633] 开启通知 / 关闭通知：标签显示下一步动作；默认开启，应用级选择写入现有 UI 设置仓储并同步所有窗口。关闭后立即隐藏和清除现有弹出通知，之后的消息仅记录到历史；重新开启不补弹旧消息。状态库尚未读完时的主动选择优先于迟到的恢复值。
 - [A634] 最近通知：状态栏最右侧的铃铛按钮；空工作区和通知关闭时均可使用，带辅助功能名称及说明，打开时保持选中。点击通过组件 `WindowExt::open_sheet` 打开 A635。
@@ -727,7 +609,7 @@ AppShell [A001] - Root
 - [A324] 新窗口：复用 Ctrl+Shift+N 命令
 - [A325] 重新加载：复用 F5 命令；无活动文件时禁用
 - [A404] 在文件资源管理器中显示：复用标签菜单的“打开所在目录”链路，作用于活动文件
-- [A327] 管理历史：按需读取完整文件会话摘要并打开历史对话框
+- [A327] 管理历史：打开独立设置窗口并定位历史分类。
 - [A326] 关闭标签：复用 Ctrl+W 命令；文件标签与“新标签页”使用同一活动标签关闭链路
 - [A405] 关闭其他标签页：复用 A122 的批量关闭链路；少于两个标签时禁用
 - [A406] 关闭全部标签页：复用 A125 的批量关闭链路；完成后自动建立一个“新标签页”
@@ -752,14 +634,14 @@ AppShell [A001] - Root
 - [A411] 工具菜单：提供预定义过滤器、搜索历史清理和设置入口
 - [A412] 预定义过滤器：打开预定义过滤器对话框
 - [A413] 清除搜索历史：一次清空并同步所有窗口；无历史时禁用
-- [A343] 设置：直接打开设置对话框并恢复上次分类；Ctrl+,
+- [A343] 设置：打开或激活独立设置窗口，恢复分类；设置快捷键支持再次关闭。
 - [A344] 高亮菜单：保留日志级别着色、搜索高亮、行标记、轮换颜色与搜索匹配选项，并提供独立的高亮配置入口
 - [A414] 日志级别着色：与设置页同一应用级开关；显示当前选中状态
 - [A415] 高亮搜索匹配：与设置页同一应用级开关；显示当前选中状态
 - [A345] 标记行：复用当前活动区域的 M 标记/取消标记命令
 - [A346] 轮换颜色：复用 Ctrl+D 命令
-- [A347] 高亮配置：显示“高亮配置…”，打开包含“日志着色 / 颜色标签 / 选中样式 / 搜索匹配”四个页签的全局配置对话框
-- [A416] 搜索时区分大小写：与当前搜索标签的 A036 同一状态；A253 是新建默认值；显示当前选中状态；Alt+C
+- [A347] 高亮配置：打开设置窗口并定位高亮分类，包含日志着色、颜色标签、选中样式和搜索匹配。
+- [A416] 搜索时区分大小写：与 A036、A253 统一同步应用级搜索选项；Alt+C。
 - [A417] 使用正则表达式：与 A037/A254 同一状态；显示当前选中状态
 - [A418] 清除搜索高亮：与 A409 同一清除链路
 - [A348] 编码菜单：无活动文件或主动打开、重新加载期间禁用；文件变化的自动刷新不置灰
@@ -771,9 +653,9 @@ AppShell [A001] - Root
 - [A419] 收藏文件：可重复；按收藏顺序列出；点击复用最近文件打开链路；无收藏时显示禁用的“暂无收藏文件”
 - [A420] 清空收藏：复用 A078 的清空链路；无收藏时禁用
 - [A354] 帮助菜单：提供快捷键设置、发行页面与当前版本信息入口
-- [A421] 键盘快捷键：打开设置对话框并直接定位“快捷键”分类
+- [A421] 键盘快捷键：打开设置窗口并直接定位“快捷键”分类
 - [A355] 检查更新：在系统浏览器中打开项目 GitHub Releases 页面
-- [A403] 关于 ver.<当前版本>：紧跟当前构建版本号，并打开设置对话框的“关于”分类
+- [A403] 关于 ver.<当前版本>：紧跟当前构建版本号，并打开设置窗口的“关于”分类
 - [A003] 应用标题：居中显示 VCLogg2
 - [A011] FileToolbar：菜单栏下方的紧凑文件信息带；顶部不绘制分隔线，与菜单栏连续衔接；只保留高频快捷入口与活动文件必要信息
 - [A012] 打开日志：图标快捷入口；原生文件选择框，可多选；Ctrl+O。文件变化的自动刷新不显示加载动画，主动打开时优先停止自动刷新的待发布任务
@@ -782,20 +664,15 @@ AppShell [A001] - Root
 - [A015] 末尾跟随：使用 Lucide `arrow-down-to-line` 图标；切换活动文档的持续跟随状态，开启时按钮保持选中；与视图菜单 A338 同步。开启后立即滚到末行，后续文件更新继续滚动；关闭后保持阅读位置，正文与搜索结果仍自动更新。未完成索引时禁用；不再作为 Ctrl+End 的一次性跳转入口
 - [A014] 当前文件路径：Breadcrumb 形式，地址栏整体使用主题输入框边线和圆角，外框包围路径节点与复制按钮，无活动文件时仍保留；使用标准 Button、ChevronRight 与菜单组合；完整路径模式按原生路径逐级展示根目录、目录和文件名，关闭完整路径显示时只显示标签名；长路径在独立区域横向滚动，首次布局露出文件名，此后保留用户滚动位置；切换文件及显示设置时同步节点，无活动文件时显示“未打开文件”且不提供路径操作
 - [A603] 复制文件路径：Breadcrumb 尾部的标准 Clipboard；点击复制活动文件的完整路径，即使 A014 显示标签名也不改变复制内容；复制后短暂显示勾选反馈，无活动文件时隐藏
-- [A648] 路径节点：左键在侧栏定位路径；目录节点展开并选中目录，文件名节点选中当前文件。沿用文件面板所在侧，必要时展开该侧栏并激活文件面板。右键弹出 A649；悬浮不显示路径提示；文字保持独立 1.25 倍行高和现有按钮尺寸。文件加载期间仍可浏览侧栏，实际打开文件继续遵守任务占用保护。回调保留 PathBuf，不把显示文本反解为路径，兼容驱动器和 UNC 根目录。
-- [A649] 路径右键菜单：侧边栏打开、打开目录其他文件、打开目录、目录中查找；前者定位右键路径，其余使用右键目录或文件父目录。
-- [A689] 侧边栏打开：与路径左键共用定位入口，保留已展开目录和原有侧栏位置。
+- [A648] 路径节点：左键按目录打开设置打开所选目录；文件名节点打开所在目录。右键弹出 A649。回调保留原生 PathBuf，兼容驱动器和 UNC 根目录。
+- [A649] 路径右键菜单：打开目录文件、打开目录、目录中查找；作用于所选目录或文件父目录。
 - [A690] 打开目录其他文件：点击后先收起菜单，完成菜单消失的绘制后打开定位到该目录的原生多选文件选择框；没有人为定时等待。调度期间即占用打开任务，阻止重复弹窗；取消不打开文件，复用现有文件加载流程和排队打开处理。
 - [A651] 打开目录：使用 A298 配置的目录打开命令；`{directory}`、`{path}` 与工作目录均为所选目录，未使用占位符时自动追加该目录；配置留空时通过 GPUI 系统打开能力打开所选目录，命令解析或启动失败通过窗口通知反馈
 - [A652] 目录中查找：先保存原搜索范围的查询与会话，切换搜索范围为目录，再把点击的目录安装为查找范围；复用既有目录历史、搜索取消、结果恢复与设置持久化流程，关闭搜索建议并聚焦搜索框
 - [A356] 文件大小：位于状态栏右侧，显示活动文件真实字节数的紧凑可读值
-- [A184] 编码菜单：位于状态栏右侧，显示当前自动识别编码并向上打开标准 PopupMenu；主动打开、重新加载期间禁用，自动刷新期间保持可用
-- [A185] 编码菜单弹层：承载当前编码、重新检测并加载和复制编码名称三个标准菜单项
-- [A186] 当前编码：只读显示 UTF-8、UTF-8 BOM、UTF-16、传统编码名称或 Binary
-- [A187] 重新检测并加载：保留旧快照，后台重新检测与完整索引成功后原子换入
-- [A188] 复制编码名称：把当前检测名称写入剪贴板
+- [A184] 编码文字：状态栏静态显示当前编码；重新检测与复制编码使用顶部编码菜单。
 - [A357] 行位置：显示当前源行与活动文件总行数；未选中时从第 1 行开始
-- [A016] DocumentTabBar：文件与“新标签页”共用的常驻标签栏；40px 栏高、上下各 2px 内边距、36px 标签（gpui-component Large 档）与 12px 标题文字；标签不设置额外最小或最大宽度，完全按内容自然布局，超出可用区域时由标签栏横向滚动；底部沿整栏宽度向内容区绘制窄幅渐变阴影，与日志滚动条共用深浅主题阴影色（深色透明度 18%、浅色 8%）；阴影不随标签轨道滚动、不占布局空间、不接管鼠标交互，绘制层位于内容上方、菜单与弹窗下方
+- [A016] DocumentTabBar：文件与“新标签页”共用的常驻标签栏；40px 栏高、上下各 2px 内边距、36px 标签（GPUI Kit 组件 Large 档）与 12px 标题文字；标签不设置额外最小或最大宽度，完全按内容自然布局，超出可用区域时由标签栏横向滚动；底部沿整栏宽度向内容区绘制窄幅渐变阴影，与日志滚动条共用深浅主题阴影色（深色透明度 18%、浅色 8%）；阴影不随标签轨道滚动、不占布局空间、不接管鼠标交互，绘制层位于内容上方、菜单与弹窗下方
 - [A513] WorkspaceTabTrack：由 TabBar 持有的横向滚动区域；按 `WorkspaceTabId` 顺序混排文件标签和新标签页
 - [A017] DocumentTab：可重复；使用文档 ID 保持稳定身份；20px 文件图标、采用安全行高的完整文件标题与关闭按钮位于同一紧凑内容组，加载阶段由当前文件内容摘要反馈
 - [A367] 文件图标：可重复；使用与 vclogg2 相同的 Fluent DocumentText20Regular 资源；跟随标签前景色并以轻微透明度弱化装饰性层级
@@ -840,7 +717,7 @@ AppShell [A001] - Root
 - [A074] 折叠数量说明：超过 8 项时；说明其余文件可通过“全部打开”进入
 - [A066] RecentFiles：SQLite bootstrap 完成后最多显示 8 项；收藏优先、再按最近打开时间倒序
 - [A067] 最近文件标题：“最近文件”
-- [A437] 查看全部：打开文件历史对话框；仅在最近文件非空时显示
+- [A437] 查看全部：打开设置的历史分类；仅在最近文件非空时显示。
 - [A068] 最近文件项：可重复；数据库行 ID 构成稳定身份；单行固定为文件名、父目录、本地月日时间三列，打开时恢复文件会话
 - [A069] 最近文件状态：非阻塞加载或空状态
 - [A662] 横向滚动条：位于“视图”菜单，勾选状态来自全局应用设置，默认开启；点击立即同步所有窗口并保存到 SQLite。正文、当前文件、全局与目录搜索结果共同使用该设置，与自动换行独立。关闭后移除横向轨道、滑块和底部 12px 占位；搜索栏上方分栏手柄不画横线，改用与底部同色、同深度的向上渐变阴影，保留拖动调整面板高度及未换行时的横向滚轮交互。再次开启恢复对应换行状态下的轨道。
@@ -859,15 +736,15 @@ AppShell [A001] - Root
 - [A176] TextSelectionDecoration：条件呈现；使用主题强调色覆盖实际字形选区；正文、当前结果与全局结果各有独立作用域
 - [A562] 行内标记覆盖层：仅有标记的可见行创建；位于正文内容容器内，与 SelectableLogText 同级并在其后绘制；绝对定位，不参加正文宽度、换行或行高计算。横向滚动跟随正文，按当帧逻辑行边界及标记实测尺寸限制位置；空白区域没有额外 hitbox。
 - [A563] 标记交互容器：每个标记使用文件 ID、显示区域和稳定 Tag ID；左键不触发日志行选择或结果跳转，超过 GPUI 拖动阈值后在同一源行内移动，松开保存位置，Esc 取消。标记可以覆盖正文或其他标记。
-- [A564] 日志标记：行内始终只绘制一个 gpui-component Tag，双击打开 A574。文字、颜色、字号、高度、加粗与圆角由文件注释持有；字号不超过标记高度减去边框，高度不超过当前基础行高。长标记截断，标记文字不进入日志搜索、复制或导出。旧样式默认使用日志字号的 85% 和主题圆角。
+- [A564] 日志标记：行内始终只绘制一个 GPUI Kit 组件 Tag，双击打开 A574。文字、颜色、字号、高度、加粗与圆角由文件注释持有；字号不超过标记高度减去边框，高度不超过当前基础行高。长标记截断，标记文字不进入日志搜索、复制或导出。旧样式默认使用日志字号的 85% 和主题圆角。
 - [A566] 结果行标记覆盖层：当前文件结果复用 A562–A564 的结构和文件注释数据；坐标独立于结果列表下标，同一源行在正文和结果中一致。
 - [A567] 全局结果标记覆盖层：命中行复用 A562–A564；目录结果必须能对应到已打开且快照匹配的文件，文件分组标题不支持标记。
 - [A568] 文字标记：日志/结果行右键二级菜单，依次包含 A591、A601 和最多 10 个 A592；限当前可用的完整文档与已加载状态库。文件分组标题及未打开文件的目录结果不可添加。
 - [A569] 编辑标记：右键 Tag 时，区域原有 PopupMenu 改为标记操作菜单，避免嵌套菜单同时弹出；与双击共用 A574。
 - [A572] 删除标记：仅删除右键命中的 Tag，保留该行已有标记。
 - [A573] 标记手势观察层：根级零绘制 Canvas，不插入 hitbox；统一清理旧右键目标及处理标记拖动的移动、窗口内外释放。只消费活动标记拖动的移动事件，普通日志输入沿原路径处理。
-- [A574] 文字标记对话框：新增和修改共用标准 Dialog，与 A094/A085/A167 使用相同的管理类弹窗尺寸和窗口居中规则，最大 64rem × 40rem；取消或非拖动状态下的 Esc 丢弃草稿，仅添加/保存提交。拖动时 Esc 先取消本次拖动。关闭后焦点返回所属日志区域；不会因失焦、滚轮、切换或退出自动提交。
-- [A575] 标记编辑与复用：独立实体持有表单、取色器、滑块、筛选和订阅，填满 DialogContent 可用高度，外层不滚动；左侧上方为滚动表单，底部固定日志行预览，右侧固定 14rem 的历史文字列表。参见 doc/row-tags.md。
+- [A574] 文字标记对话框：新增和修改共用标准 Dialog，最大 64rem × 40rem；设置、高亮和文件历史现已使用独立设置窗口。取消或非拖动状态下 Esc 丢弃草稿，仅添加/保存提交。
+- [A575] 标记编辑与复用：独立实体持有表单、取色器、滑块、筛选和订阅，填满 DialogContent 可用高度，外层不滚动；左侧上方为滚动表单，底部固定日志行预览，右侧固定 14rem 的历史文字列表。参见[文字标记](https://github.com/zhaiyanqi/vclogg2/wiki/Row-Tags)。
 - [A576] 标记文字：弹窗内 Input，新增按语言预填“标记 N / mark N”并选中，编辑保留原名；中英文共用递增序号，已使用序号持久化。最多 128 个字符，不允许换行，空值提交显示错误；日志行不创建 Input。
 - [A577] 实时预览：位于左侧底部的日志正文覆盖层，与日志行调用同一个 Tag 渲染函数，实时反映文字、尺寸和样式。支持原位拖动，临时展示位置由 RowTagDialog 持有，不参与添加/保存；Esc 或窗口失活取消本次拖动。
 - [A578] 文字大小：整数逻辑像素滑块，最大值为当前行高减去上下边框；增大字号时必要时增加标记高度。
@@ -935,7 +812,7 @@ AppShell [A001] - Root
 - [A195] 过滤器：搜索栏中的标准 Popover 触发器；当前文件与全局范围共用，状态库保存期间显示 loading
 - [A379] 过滤器列表：菜单可拖动右边框调宽、下边框调高、右下角同时调整宽高；列表填充剩余高度并作为唯一纵向滚动所有者，底部 A197 固定；连续勾选不会关闭弹层
 - [A631] 菜单边框缩放区：右/下边框提供 0.375rem 命中宽度，右下角提供 0.75rem 独立命中区；始终注册对应方向的缩放光标，鼠标移入时无需等待重绘；菜单与触发器的间距使用参与布局的外边距，保证底边命中区位于菜单外部点击关闭判定范围内；拖动使用指针捕获，松开或关闭弹层后保存尺寸到 `workspace.filter_popover_size`；重新打开或重启后恢复。默认宽 20rem、高度按过滤器数量确定；最小 16rem × 8rem，恢复及拖动时限制在当前窗口可用范围内，窗口缩小不覆盖已保存的偏好尺寸
-- [A196] 过滤器选项：可重复；gpui-component Checkbox；稳定过滤器 ID 构成身份，选中背景与勾选状态由当前查询实时派生
+- [A196] 过滤器选项：可重复；GPUI Kit 组件 Checkbox；稳定过滤器 ID 构成身份，选中背景与勾选状态由当前查询实时派生
 - [A380] 匹配值预览：可重复；第二行单行截断，完整值通过工具提示可读
 - [A381] 正则标记：条件呈现；使用 `.*` 文字与主题强调色标识正则过滤器
 - [A197] 编辑预定义过滤器：弹层固定底部 Button；先关闭弹层再打开 A198
@@ -981,7 +858,7 @@ AppShell [A001] - Root
 - [A481] SearchPanelResizeHitArea：搜索面板内的透明行高调整命中层，从搜索输入框上边缘向上覆盖日志横向滚动条底部 1/3；A662 关闭时保留相同边界命中范围
 - [A520] SearchPanelResizeEventLayer：`v_resizable` 的顶层同级事件层；只有 A481 在当前坐标仍为顶层命中目标时，才于捕获阶段独占并消费按下、拖动与抬起事件
 - [A007] StatusBar：独立 retained `WorkspaceStatusSurface`；最左侧固定新增搜索按钮，中间 Tabs 标签栏占用可伸缩空间，右侧依次显示文件大小、编码菜单、当前行/总行数、选择与标记统计和通知；无活动文件时显示核心版本和通知；正文或结果选择更新时可单独刷新
-- [A653–A658] 搜索标签：每个文件、全局模式和目录模式分别拥有标签组，至少保留一个。默认名称“搜索 N”，+ 继承当前选项、参与文件/目录及起止行限制，清空输入与结果后聚焦输入框。支持双击/右键重命名、中键/右键/按钮关闭和组内拖动排序；关闭活动项优先选择右邻，否则左邻。标签获得焦点后，左右方向键切换、Home/End 首尾切换、Alt+左右移动、F2 重命名、Delete/Backspace 关闭、Enter 聚焦搜索输入；这些按键不覆盖输入框或日志区域。每个目录标签独立选择目录，同目录可有多份搜索。切换不取消后台任务，提交按窗口串行排队，停止只取消当前搜索标签；不显示临时命中或进度百分比。
+- [A653–A658] 搜索标签：统一显示全部单文件、全局和目录标签，新增菜单选择范围。单文件默认名称为“文件名_编号”，全局/目录包含本地创建时间。支持重命名、关闭、拖动排序、键盘导航；关闭文件最后一个搜索标签走文件关闭确认，全局/目录可关闭到零个。标签新增无入场动画，关闭与拖动保留过渡。后台搜索按窗口排队，停止只取消目标标签。
 - [A009] 选择与标记/核心版本：活动文件的多选数量与标记数，当前行统一由 A357 显示；无活动文件时显示核心版本
 - [A128] FileDropObserver / FileDropTarget：Workspace 根捕获 `ExternalPaths` 并暂存本次路径，与标签拖动分开处理；零绘制 Canvas 在捕获阶段接收鼠标释放（GPUI 将文件 Submit 转成 MouseUp），先清除拖入提示，再消费文件拖放。移出、结束或拖放已取消时清除路径，前景弹窗不阻断此入口
 - [A130] FileDropOverlay：外部文件悬停窗口期间；位于普通内容与前景弹层之间的绝对定位主题表面；说明松开结果和文件夹处理规则，不改变底层布局
@@ -990,7 +867,7 @@ AppShell [A001] - Root
 - [A042] DialogLayer：`Root` 管理的对话框与焦点恢复层
 - [A049] 转到行对话框：标准 Dialog + Input，内容上下留出焦点环空间，避免被对话框滚动容器裁切；Ctrl+G / Command+G 打开后聚焦输入框，Enter 或“转到”校验 1 到当前总行数，并核对打开时的文件仍处于就绪状态。确认后清除旧滚动请求、停止末尾跟随、实际选中并居中正文源行，换行与不换行模式共用定位接口；关闭对话框后焦点进入正文，取消仍返回原焦点。
 - [A083] 清除历史确认：标准 AlertDialog；危险提交明确说明保护范围且默认可取消
-- [A094] 设置对话框：与 A085/A167 共用管理类 Dialog 的尺寸和窗口居中规则；每个窗口同时只打开一个，已打开时忽略快捷键或菜单的重复打开请求并保留当前草稿，关闭后可再次打开；有效修改即时预览，保存持久化，取消或关闭恢复原设置
+- [A094] 设置窗口：进程内唯一独立窗口，默认偏好 80rem × 50rem，最小 720 × 480px，受屏幕空间约束；系统边框缩放后保存尺寸。菜单激活已有窗口，设置快捷键切换开关。窗口立即显示，无入场动画；有效修改跨窗口预览，保存持久化，取消、Esc 或关闭撤回未提交预览。
 - [A309] 设置分类侧栏：常驻 Sidebar；与详情区域独立布局和滚动
 - [A310] 设置搜索：retained 标准 Input；按中英文标题、说明与关键词筛选分类并定位首个结果
 - [A311] 分类导航：标准 SidebarMenu；选中态持续可见并独立持久化，重新进入时恢复上次分类
@@ -998,7 +875,6 @@ AppShell [A001] - Root
 - [A389] 网络：云端服务器、用户身份与 Cookie 连接
 - [A313] 外观：主题、搜索工具栏、搜索输入框、字体、行号与内容呈现
 - [A314] 搜索：默认匹配方式、结果呈现与搜索历史
-- [A315] 滚动与交互：滚轮与双击选词
 - [A317] 存储：索引缓存
 - [A318] 快捷键：键盘绑定与冲突检查
 - [A316] 高级：内置应用图标、应用日志等级、诊断缓冲与导出
@@ -1073,7 +949,7 @@ AppShell [A001] - Root
 - [A155] 快捷键设置：“快捷键”页录入草稿与已生效绑定隔离
 - [A156] 快捷键列表：固定高度的唯一纵向滚动所有者
 - [A157] 快捷键操作项：可重复；操作名称构成稳定身份。包含“新增文字标记”，默认 N，可录入其他按键、清空解绑或单项恢复默认
-- [A158] 快捷键录入框：可重复；只读标准 Input。聚焦时在动作绑定分发前拦截按键并录入组合键（包括 Ctrl+F、Ctrl+C 等 Input 内置快捷键），不执行对应命令；Tab/Shift+Tab 保留焦点导航，Esc 保留关闭对话框，Backspace/Delete 清空绑定。失焦或录入框卸载后不拦截按键；拦截订阅随设置对话框释放
+- [A158] 快捷键录入框：可重复；只读标准 Input。聚焦时在动作绑定分发前拦截按键并录入组合键（包括 Ctrl+F、Ctrl+C 等 Input 内置快捷键），不执行对应命令；Tab/Shift+Tab 保留焦点导航，Esc 保留关闭对话框，Backspace/Delete 清空绑定。失焦或录入框卸载后不拦截按键；拦截订阅随设置窗口释放
 - [A159] 恢复默认快捷键：可重复；标准小型幽灵 Button
 - [A521] 快捷键冲突：条件呈现；主题危险色就地提示并阻止保存
 - [A396] 关于信息：“关于”页版本与项目信息；不参与设置草稿与保存
@@ -1123,10 +999,10 @@ AppShell [A001] - Root
 - [A625] 固定匹配预览：使用正在编辑的浅色或深色日志底色；修改草稿立即更新预览
 - [A626] 搜索匹配 / 页内查找示例：两条 StyledText 与实际日志共用 KeywordMatchStyle 样式解析，展示文字颜色、背景、透明度和文字状态
 - [A552] 保存错误：作用于整个高亮配置；失败后保留四个页签的草稿并恢复编辑，可重试
-- [A553] 固定操作区：四个页签共用保存与取消；通过稳定焦点动作节点处理操作，保存期间禁用编辑、重复提交和关闭
-- [A554] 取消：丢弃四个页签的全部草稿；关闭或 Esc 同样不影响实际配置
-- [A555] 保存：一个事务写入日志着色、颜色标签、浅深两套选中样式和关键词匹配样式，保留其他设置；成功后合并到各窗口最新配置并关闭，失败不发布任何页签的草稿
-- [A167] 高亮配置对话框：与 A085/A094 共用管理类 Dialog 的尺寸和窗口居中规则；与历史记录相同，通过 DialogContent 固定内容区域，标题、页签、工具栏、表头和保存/取消按钮不滚动，仅当前分类列表滚动；日志着色、颜色标签、选中样式和搜索匹配由同一 retained 草稿容器持有，一个事务保存后跨窗口刷新
+- [A553] 设置操作栏：独立设置窗口的统一底栏，保存与取消作用于当前设置编辑会话。
+- [A554] 取消：撤回设置与高亮的未提交草稿并关闭设置窗口；不撤销已完成的历史记录或临时结果删除。
+- [A555] 保存：校验并提交设置、高亮与搜索历史草稿；异步保存失败保留编辑状态。
+- [A167] 高亮编辑页：嵌入设置的高亮分类，保留日志着色、颜色标签、选中样式和匹配样式；通过设置窗口统一保存，异步失败保留草稿。
 - [A495] 高亮分类页签：日志着色 / 颜色标签 / 选中样式 / 搜索匹配四个并列页签，切换时保留各自草稿；保存期间禁用切换
 - [A496] 日志级别面板：当前选择“日志着色”时显示左侧分组列表与右侧规则编辑区；分组选择与运行时激活分开
 - [A497] 日志级别工具栏：左侧标题与 ASCII 单词匹配、后置规则优先说明，右侧放置启用开关与添加操作
@@ -1157,7 +1033,7 @@ AppShell [A001] - Root
 - [A512] 标签背景色：标准 ColorPicker；提供调色板、HSLA 与十六进制输入
 - [A174] 删除标签：固定尾列中的小型幽灵 Button；只修改草稿，取消对话框可恢复
 - [A198] 预定义过滤器对话框：独立的大型管理 Dialog；宽度取“视口减 2rem”与 72rem 的较小值，高度取“视口减 4rem”与 46rem 的较小值并垂直居中；始终保留列表页面，外层禁止滚动
-- [A442] 标题区：直接使用 gpui-component 原生 DialogTitle 与标准关闭按钮，不再重复绘制高标题带
+- [A442] 标题区：直接使用 GPUI Kit 组件 原生 DialogTitle 与标准关闭按钮，不再重复绘制高标题带
 - [A211] 本地 / 云端页签：标准下划线 TabBar；保留同一对话框实体，已有会话首次进入云端页会自动加载第一页
 - [A443] 本地过滤器面板：固定工具栏与表头，表体占满剩余高度
 - [A444] 本地工具栏：左侧新增、分享与删除，右侧导入与导出
@@ -1184,7 +1060,7 @@ AppShell [A001] - Root
 - [A205] 名称：标准 retained Input；空白在保存或确定时阻止提交
 - [A207] 匹配值：标准 retained Input；空白阻止提交，文本可包含正则本身的 `|`
 - [A206] 备注：标准 retained Input；可空并随云端元数据保留
-- [A208] 正则 / 允许共创：gpui-component Switch；共创值为后续云端分享保留
+- [A208] 正则 / 允许共创：GPUI Kit 组件 Switch；共创值为后续云端分享保留
 - [A210] 完整 UUID：只读显示并提供复制；名称或内容相同的分支仍可据此区分
 - [A458] 本地详情操作栏：上移、下移和完成；完成后返回原行
 - [A212] 云端过滤器面板：连接与目录浏览各自持有明确加载/成功/失败状态
@@ -1217,23 +1093,23 @@ AppShell [A001] - Root
 - [A107] 全选文件：选择全部当前打开标签
 - [A108] 清空文件：允许保存空集合；主搜索按钮随后禁用
 - [A109] 参与文件列表：固定高度的唯一纵向滚动所有者
-- [A110] 参与文件项：可重复；gpui-component Checkbox；文档 ID 构成稳定身份，显示文件名和完整路径
+- [A110] 参与文件项：可重复；GPUI Kit 组件 Checkbox；文档 ID 构成稳定身份，显示文件名和完整路径
 - [A433] 保存 / 取消：固定在对话框底部；保存一次提交参与集合，取消不改变已提交集合
 - [A428] 目录搜索设置对话框：标准 Dialog；目录、文件类型过滤和递归选项由 Workspace 持久化，重开应用或再次打开对话框时恢复；取消不修改已保存配置
 - [A429] 选择搜索目录：只允许选择一个本地目录；显示完整路径并就地校验空选择；保存后持久化上次目录
 - [A430] 文件类型：Checkbox；勾选时按 A491 中的后缀过滤，取消勾选时搜索所有文件；勾选状态与输入内容一并持久化
-- [A491] 文件后缀：gpui-component Input；多个大小写不敏感的文件后缀使用 `|` 分隔，例如 `*.txt|*.log`，A430 未勾选时禁用但保留输入
+- [A491] 文件后缀：GPUI Kit 组件 Input；多个大小写不敏感的文件后缀使用 `|` 分隔，例如 `*.txt|*.log`，A430 未勾选时禁用但保留输入
 - [A431] 包含子目录：Checkbox，默认勾选
 - [A432] 包含隐藏目录：Checkbox；仅在包含子目录时可用，默认不勾选
 - [A434] 保存 / 取消：固定在对话框底部；保存一次提交目录配置，取消不改变已保存配置
 - [A133] 重命名标签对话框：标准 Dialog；说明只改变显示名称，不重命名磁盘文件
-- [A134] 标签名称输入框：gpui-component Input；打开后聚焦并全选当前显示名称
+- [A134] 标签名称输入框：GPUI Kit 组件 Input；打开后聚焦并全选当前显示名称
 - [A135] 空名称校验：提交空白名称后；主题危险色就地说明并保持对话框与输入焦点
-- [A085] 文件历史对话框：与 A094/A167 共用管理类 Dialog 的尺寸和窗口居中规则；标题、页签、筛选框与统计操作区固定且不可收缩，外层内容禁止滚动；按需加载且关闭后释放任务句柄；两页共用删除忙碌状态，切换页签不会允许覆盖已有删除任务
-- [A086] 历史筛选：gpui-component Input；按文件名、完整路径或保存查询即时筛选；仅在内容改变及后台数据安装时更新投影
+- [A085] 文件历史与临时结果：嵌入设置的历史分类，与搜索历史共用顶部分页；按需加载，执行即时删除时保留保护规则，取消设置不撤销已完成的文件历史或临时结果操作。
+- [A086] 历史筛选：GPUI Kit 组件 Input；按文件名、完整路径或保存查询即时筛选；仅在内容改变及后台数据安装时更新投影
 - [A228] 文件记录 / 临时搜索结果：两个标准 Button 页签；计数由本次打开时的数据库查询与系统临时目录扫描派生
 - [A087] 历史计数/安全说明：当前筛选数量、文件 Session 总数、SQLite 主库/WAL/SHM 合计占用及“不会删除日志文件”说明
-- [A082] 清除历史：仅在文件记录页显示；关闭文件历史对话框后打开危险操作确认
+- [A082] 清除历史：仅在文件记录页显示；关闭设置历史页后打开危险操作确认
 - [A088] 历史记录列表：占满固定控制区下方的全部剩余高度；主题边框与背景同时包裹滚动视口和右侧滚动条
 - [A438] 历史记录滚动视口：文件记录页唯一纵向滚动所有者；固定行高 UniformList 仅构造可见行与测量行，按现有 rem 行高测量；支持鼠标滚轮，并与 A439 共用 retained UniformListScrollHandle；无匹配记录时呈现原有居中空态
 - [A089] 历史记录：可重复；数据库会话 ID 构成稳定身份；与最近文件一致的单行稳定列依次显示文件图标、文件名、目录、本地时间和右侧操作，恢复行、查询、标记与 revision 收进“打开”提示，保护原因保留在删除提示
@@ -1252,7 +1128,7 @@ AppShell [A001] - Root
 
 ## 渲染实体与源码映射
 
-- [`main.rs`](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/main.rs) 为每个原生窗口创建一个 `Workspace` 实体，并以 `Root::new(workspace, ...)` 安装 gpui-component 的窗口根。
+- [`main.rs`](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/main.rs) 为每个原生窗口创建一个 `Workspace` 实体，并以 `Root::new(workspace, ...)` 安装 GPUI Kit 组件 的窗口根。
 - [`workspace.rs`](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace.rs) 的 `Workspace::render` 只负责顶层组合顺序：标题栏、文件工具栏、标签栏、活动标签内容、独立状态栏 surface、拖放观察/反馈、前景事件隔离和 Root 弹层。`WorkspaceStatusSurface`、正文 `LogRegionSurface` 与共享结果 `LogRegionSurface` 是独立 retained 实体，局部状态变化不要求重绘整个 Workspace。
 - [`workspace/render_shell.rs`](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace/render_shell.rs) 负责标题栏菜单、文件工具栏、标签栏、共享搜索栏、搜索范围/补全弹层和新标签页的文件清单。TabBar 的“所有标签”是固定 suffix；“新建标签页”属于可滚动轨道的末端空白区。
 - [`workspace/log_presentation.rs`](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace/log_presentation.rs) 负责 `DocumentSplit`、两个可调面板、正文/结果命中容器、统一 VirtualLogList 的固定行高与自动换行稀疏模式、滚动条、页内查找挂载点与状态栏内容。`search_results_viewer` 只有一个 surface：当前文件、全部打开文件与目录范围根据 `SearchScope` 切换投影，不各自持有结果面板实体。
@@ -1265,7 +1141,7 @@ AppShell [A001] - Root
 - 进程命令行中位于可执行文件之后的每个路径按原顺序转换为初始文档，并在首个 Workspace 的状态库 bootstrap 后进入与 `Ctrl+O` 相同的空壳、预览与完整索引链路；命令行路径不构造默认覆盖，因此会恢复已有会话。文件关联或终端启动不维护第二套加载状态。
 - 预定义过滤器弹层只把匹配值作为完整 `|` 分隔段加入或移除，不会因普通子串相同误判选中；正则匹配值中的 `|` 仍作为过滤器内容整体参与边界判断。搜索执行层可精确避免重复查询段，但实体列表只按 UUID 识别身份：名称、内容、类型、备注与共创状态全部相同的不同 UUID 仍完整展示、保存与同步。Checkbox 动作立即更新当前范围的查询草稿并保持弹层开启，正则项只在加入时自动开启正则，不会在移除后擅自关闭用户的正则模式；`Esc` 或外部点击关闭弹层并把焦点还给触发器。过滤器管理的第一层与第二层弹窗统一使用原生 DialogTitle；本地详情、云端详情、首次分享和 A467 冲突处理共用单一二级路由与 Dialog surface，任何时刻只有一个二级页面。`Esc` 只关闭最上层弹窗并由 Root 恢复原触发焦点，不关闭外层对话框。保存编辑器后 SQLite 顺序与所有窗口的弹层一次同步，取消外层对话框不会改变已提交集合。
 - 云端过滤器页在已有本地会话时首次进入会自动加载目录；只有公开连接资料而没有本地会话文件时，先自动重新连接并保存新会话，再加载目录，失败时沿用只读离线缓存。升级不读取或迁移旧钥匙串条目；搜索、排序和翻页各自产生新的一页快照。每个在线分页会按标准化服务器地址隔离写入公开目录缓存，不保存 Cookie、CSRF 或身份凭据；服务不可达时 A238 汇总此前已浏览分页并在本机完成搜索、排序和分页。离线目录只允许把严格晚于共同基线的缓存修订下载或安全合入本地，不得回退基线；点赞、首次分享、提交、删除和修订读取/恢复保持禁用。批量下载先应用新分支、快进与无冲突三方合并，再顺序呈现字段冲突；“稍后处理”保持对应本地分支不变。合并后的本地内容不会自动提交。在线提交使用跟踪引用中的 `baseRevision`；结构化修订冲突只触发刷新与三方合并，不通过错误文本判断，也不自动重试。服务器未声明 `filter-uuid-branches-v1` 时目录浏览、缓存和下载仍可用，首次分享与远程提交明确禁用并提示升级。
-- 主窗口不执行启动或后台版本检测，也不下载、暂存或安装发行包。A355 在所有构建配置下直接通过系统浏览器打开 `https://github.com/zhaiyanqi/vclogg2/releases`；A403 使用 `关于 ver.<当前版本>` / `About ver.<current version>` 文案，并继续打开设置对话框的“关于”分类。
+- 主窗口不执行启动或后台版本检测，也不下载、暂存或安装发行包。A355 在所有构建配置下直接通过系统浏览器打开 `https://github.com/zhaiyanqi/vclogg2/releases`；A403 使用 `关于 ver.<当前版本>` / `About ver.<current version>` 文案，并继续打开设置窗口的“关于”分类。
 - 文件历史打开时同时扫描系统临时目录下的 VCLogg2 搜索结果。普通文件记录与临时结果共用筛选输入但各有一个固定高度滚动列表；临时结果不进入 SQLite Session、最近文件或恢复集合。删除前从所有已注册 Workspace 汇总打开路径，任何窗口仍持有的临时结果都会禁用；确认后逐个调用当前平台系统废纸篓，成功项再尝试移除已空的直属临时目录。
 - Windows Release 同时提供便携 ZIP 与安装 EXE，均不写入 ProgID、`RegisteredApplications`/Capabilities 或 `OpenWithProgids` 文件关联；macOS bundle 通过 `Info.plist` 声明文档类型，Linux 安装器在当前用户范围写入 `.desktop`、图标与 MIME 列表。终端和系统文件打开事件传入的一个或多个路径继续复用单实例与普通打开链路。
 - “视图”菜单在打开时按当前窗口状态提供“进入全屏 / Enter full screen”或“退出全屏 / Exit full screen”；macOS 可用标准 `⌃⌘F` 或兼容的 `F11`，Windows/Linux 使用 `F11`，均只切换当前窗口的平台全屏状态。macOS 窗口模式为原生三色窗口按钮保留约 80px 外层起始间距；全屏后系统隐藏三色按钮，TitleBar 外层占位归零，组件内部仍保留约 12px 紧凑边距。
@@ -1297,7 +1173,7 @@ AppShell [A001] - Root
 - A435 与文件标签共享激活、关闭按钮、中键关闭、窗口内拖动排序、所有标签菜单以及关闭左侧/右侧/其他/全部命令；空白标签不会触发日志关闭确认，也不显示删除文件、路径、重载、重命名和跨窗口移动/复制命令。批量目标同时包含文件标签时，确认对话框只按文件标签计数，取消会保留整个目标集合。
 - 通过外部文件拖放、打开对话框、收藏/最近/上次文件或其他普通文件打开入口开始一批打开时，如果 A435 当前激活，首个文件会占用该标签的原视觉位置，后续文件按批次顺序追加；若首个路径已在本窗口打开，则移除 A435 并激活已有文件标签。跨窗口标签传输仍服从明确的插入位置，不消费活动空白标签。
 - 启用 A248 后，标签关闭按钮、`Ctrl+W` 和标签菜单的单个/批量关闭都先显示标准确认；确认后仍沿用同一会话保存与搜索取消链路，取消不改变标签。跨窗口移动成功后的源卸载不会重复询问。A247 只改变文件工具栏在完整路径和标签名称之间的呈现，不改变窗口标题、标签稳定身份或任何路径命令。
-- 每个标签的省略号按钮和正文右键命中层打开同一个标准菜单；右键入口使用 gpui-component `ContextMenuExt` 的焦点恢复，只覆盖文字区域且不遮挡省略号与关闭按钮。关闭其他、左侧、右侧或全部会先抓取所有目标标签的最终会话，再一次移除文档和全局结果分组。若活动标签被批量关闭，优先激活原索引位置的相邻标签；菜单的路径命令始终作用于触发标签，即使它不是当前标签。
+- 每个标签的省略号按钮和正文右键命中层打开同一个标准菜单；右键入口使用 GPUI Kit 组件 `ContextMenuExt` 的焦点恢复，只覆盖文字区域且不遮挡省略号与关闭按钮。关闭其他、左侧、右侧或全部会先抓取所有目标标签的最终会话，再一次移除文档和全局结果分组。若活动标签被批量关闭，优先激活原索引位置的相邻标签；菜单的路径命令始终作用于触发标签，即使它不是当前标签。
 - 标签菜单不提供源日志删除、移动或磁盘重命名操作；关闭标签只卸载查看会话并保留普通会话恢复语义。系统回收站仅用于历史页中应用自有临时搜索结果的显式清理。
 - “重命名标签…”打开短表单并全选当前名称；空白提交在输入框旁显示校验且不关闭。有效名称立即同步标签、窗口标题和已提交全局结果分组，并写入文件会话检查点；关闭、重启或从历史恢复后继续使用。菜单“恢复标签名称”清除自定义值并恢复磁盘文件名，不修改文件路径或磁盘内容。
 - 拖动标签到另一标签前或轨道末端只重排同一个 `DocumentTab` 实体；活动文档按稳定 ID 恢复，不重新索引、不改变正文/结果选择。已提交全局结果组同步采用新标签顺序；非临时文件的完整顺序和活动项在一次 SQLite 工作区事务中保存，并在正常退出时再次最终写入。
@@ -1312,13 +1188,13 @@ AppShell [A001] - Root
 - A102/A103–A105 以单一应用级主题偏好写入 SQLite：浅色、深色在保存后立即更新 GPUI 语义主题及所有已注册窗口；跟随系统额外监听原生窗口外观变化。新安装、旧数据库、已移除的主题值或其他未知值均回退晨雾浅色。
 - A127/A298 在设置中保存最多 2048 个字符的自定义打开目录命令。空值把文件所在目录直接交给 GPUI 平台的系统打开链路；非空值按单引号/双引号拆成可执行文件与独立参数，替换 `{directory}` 和 `{path}`，两者都未使用时追加目录参数，并以文件目录作为工作目录直接启动，绝不经过 PowerShell、cmd 或其他命令解释器。未闭合引号、空命令或启动失败通过窗口通知反馈。
 - A390 将云端公开配置集中到设置页：对话框“保存”会持久化服务器地址与用户名；“保存并测试”还会先写入 SQLite 并同步其他窗口，再由 retained 后台任务调用现有 `CloudClient` 完成地址规范化、无客户端密钥注册、Cookie 获取和 `/api/v1/me` 复用验证。成功后把服务器规范化结果与工作区连接状态一起更新；失败保留公开配置并在 A394 就地说明。Cookie 与 CSRF 只进入按服务器地址隔离的本地会话文件（`cloud/sessions/<SHA-256>.json`），设置实体、SQLite 和界面均不接触秘密；应用不再访问系统钥匙串；HTTP 地址仍允许用于受控局域网，但界面明确建议 HTTPS。
-- `Ctrl+,`（可修改）或“设置…”打开设置。可校验的修改会立即预览到所有窗口；无效数字、无效或冲突快捷键等中间草稿不会污染运行状态。保存会一次提交有效草稿并写入 SQLite，取消、`Esc` 或关闭对话框会恢复打开前的设置与搜索历史；新文件默认行号、默认分隔线和默认搜索方式只在保存时提交，预览不会覆盖当前标签独立的视图与搜索状态。保存会一次校验十项现有操作的快捷键：重复的非空组合键在行内标红并阻止提交，清空表示解除绑定，单项可恢复默认；有效修改立即作用于应用键盘映射。A253/A254 保存新建搜索的默认值；搜索栏 A036/A037 只修改当前搜索标签，既有标签保留各自选项。A478 实时调整进程级日志过滤：关闭时不打印也不收集；Debug 首次默认 Debug，Release 首次默认 Error，当前缓冲可通过 A479 导出。日志字体、字号与行距立即刷新全部窗口内的正文、当前搜索结果及全局结果，虚拟表格行高采用“字号 + 行距”且不丢失当前选择；日志区域内按住 `Ctrl` 滚动鼠标滚轮可按 1px 步长调整字号，边界为 8–32px，停止滚动 300ms 后保存。普通垂直滚轮在子表格消费事件前由区域捕获层统一处理：可按设备像素距离的 1%–400% 缩放，也可把任意非零输入替换为固定 1–100 条逻辑日志；按行模式直接更新逻辑行位置，末屏以实际行高限制滚动边界；自动换行时是否继续按完整日志行滚动可独立选择，横向/`Shift` 滚动与 `Ctrl`/`⌘` 字号手势不被改写。A160“相邻行预读取”已停用：正文、当前结果和全局结果统一按非换行时一屏最多可覆盖的行数读取；普通滚动只记录最新位置，当前帧在 UI 线程同步读取缺少的行并按换行模式布局，屏幕外的行不绘制。分词边界保存前按 Unicode 字符数限制为 256，并立即更新所有窗口之后的双击选词。“减少动态效果”直接同步 GPUI 应用级偏好，gpui-component 动效据此降级。“日志级别着色”默认关闭，开启后按不区分大小写的独立单词识别 ERROR 类、WARN 类、INFO 类与 DEBUG/TRACE 类，错误优先级最高，并在正文、当前结果和全局结果用主题语义色弱背景一致呈现；不占用 A051 标记列。行选择背景只覆盖正文列并使用主题表格活动色，标记列与行号列在单选、多选时都保持原样：单行选择显示完整上下边界；相邻多选行隐藏内部边界与分隔线，合并为首行上边界、末行下边界的连续选区段；离散多选分别形成独立选区段。固定行高表格的组件当前行仅用于传递语义事件和滚动，提交后立即清除其整行覆盖层；正文列的领域选区是唯一可见选中态。手动标记始终由 A051 表达。设置同时保存新文件的默认行号与分隔线，并立即把当前标签切回这些默认值。“视图”菜单随后单独切换只覆盖当前文件；已有会话恢复自己的保存值，bootstrap 到达不会覆盖用户已经修改的标签。
+- `Ctrl+,`（可修改）或“设置…”打开设置。可校验的修改会立即预览到所有窗口；无效数字、无效或冲突快捷键等中间草稿不会污染运行状态。保存会一次提交有效草稿并写入 SQLite，取消、`Esc` 或关闭设置窗口会撤回未提交的设置与搜索历史草稿；新文件默认行号、默认分隔线和默认搜索方式只在保存时提交，预览不会覆盖当前标签独立的视图与搜索状态。保存会一次校验十项现有操作的快捷键：重复的非空组合键在行内标红并阻止提交，清空表示解除绑定，单项可恢复默认；有效修改立即作用于应用键盘映射。A253/A254 与搜索栏 A036/A037 统一同步应用级大小写和正则选项；已提交查询保留执行时快照。A478 实时调整进程级日志过滤：关闭时不打印也不收集；Debug 首次默认 Debug，Release 首次默认 Error，当前缓冲可通过 A479 导出。日志字体、字号与行距立即刷新全部窗口内的正文、当前搜索结果及全局结果，虚拟表格行高采用“字号 + 行距”且不丢失当前选择；日志区域内按住 `Ctrl` 滚动鼠标滚轮可按 1px 步长调整字号，边界为 8–32px，停止滚动 300ms 后保存。普通垂直滚轮在子表格消费事件前由区域捕获层统一处理：可按设备像素距离的 1%–400% 缩放，也可把任意非零输入替换为固定 1–100 条逻辑日志；按行模式直接更新逻辑行位置，末屏以实际行高限制滚动边界；自动换行时是否继续按完整日志行滚动可独立选择，横向/`Shift` 滚动与 `Ctrl`/`⌘` 字号手势不被改写。A160“相邻行预读取”已停用：正文、当前结果和全局结果统一按非换行时一屏最多可覆盖的行数读取；普通滚动只记录最新位置，当前帧在 UI 线程同步读取缺少的行并按换行模式布局，屏幕外的行不绘制。分词边界保存前按 Unicode 字符数限制为 256，并立即更新所有窗口之后的双击选词。“减少动态效果”直接同步 GPUI 应用级偏好，GPUI Kit 组件 动效据此降级。“日志级别着色”默认关闭，开启后按不区分大小写的独立单词识别 ERROR 类、WARN 类、INFO 类与 DEBUG/TRACE 类，错误优先级最高，并在正文、当前结果和全局结果用主题语义色弱背景一致呈现；不占用 A051 标记列。行选择背景只覆盖正文列并使用主题表格活动色，标记列与行号列在单选、多选时都保持原样：单行选择显示完整上下边界；相邻多选行隐藏内部边界与分隔线，合并为首行上边界、末行下边界的连续选区段；离散多选分别形成独立选区段。固定行高表格的组件当前行仅用于传递语义事件和滚动，提交后立即清除其整行覆盖层；正文列的领域选区是唯一可见选中态。手动标记始终由 A051 表达。设置同时保存新文件的默认行号与分隔线，并立即把当前标签切回这些默认值。“视图”菜单随后单独切换只覆盖当前文件；已有会话恢复自己的保存值，bootstrap 到达不会覆盖用户已经修改的标签。
 - 设置页的索引缓存组只统计系统缓存目录中 VCLogg2 的 `.vclog-index` 与 `{16 位十六进制}.tmp-*` 文件，不把 Session、日志或其他文件计入。清理提交前为每个文件保存大小与修改时间，删除前再次核验；正在写入、已变化、无法删除或无关文件均保留，完成后立即重读剩余大小。应用每次进程启动还会延迟执行一次同样带变化复核的自动维护：普通索引保留 90 天、暂存文件保留 24 小时，并按最旧优先把普通索引总量限制在 512 MiB。
 - 空工作区先保持“打开日志文件”可操作，同时在后台读取最近文件；点击最近文件项会在后台建立索引、重跑已保存查询，再原子安装源行位置、结果模式、标记和视图选项。
 - 标签切换、交互检查点和关闭会携带该标签最近确认的会话 revision；若另一窗口已先更新同一路径，只把本窗口相对基准实际改过的字段合并进最新记录，未在本窗口修改的查询、标记、名称和呈现选项保持另一窗口的新值。正常退出前会在一个事务中最终保存全部打开标签的会话、顺序和活动项；下次启动只在空工作区显示“上一次文件”，单项或“全部打开”均由用户显式触发索引，全部打开完成后回到上次活动标签。
 - 仅前台活动窗口中当前查看的 Ready 文档通过原生目录通知检测变化；回到前台或切换标签立即检查一次并建立监听，失活或离开标签时停止旧文件的监听、定时复核和待发布自动刷新。普通事件按 400 ms 合并，30 秒仅复核当前文件，失败路径延后 5 秒重试；其他标签保留上次快照与搜索结果。文件变大后快速检查身份和首尾 4 MiB 摘要，匹配后复用旧索引和搜索结果并重扫尾部；发布前只复核首块与本轮重扫区间。未采样中部改写并追加可能漏检；样本不符、截断、轮转或手动 F5 完整重建。自动刷新释放时发送共享取消标记，后续校验与搜索批次停止。验证和重建均在后台完成，旧快照在可读新画面提交前保持可见；A015 仅决定正文在提交后是否定位末尾。
 - “收藏文件”保存当前活动文件的固定状态；空工作区可按数据库会话 ID 重新打开收藏项，“清空收藏”只取消固定且会立即刷新最近文件排序。
-- “清除历史…”位于文件历史对话框的文件记录页；确认后以一个事务删除未打开、未收藏且没有行标记的会话，保留日志文件并同步刷新收藏、上一次文件和最近文件快照。
+- “清除历史…”位于设置历史页的文件记录页；确认后以一个事务删除未打开、未收藏且没有行标记的会话，保留日志文件并同步刷新收藏、上一次文件和最近文件快照。
 - “文件”菜单中的“管理历史”按需打开完整会话历史；筛选只改变可见条目。当前打开、已收藏或包含行标记的记录显示保护原因且不能删除；其余条目需行内二次确认，成功后同步刷新所有起始页文件集合，日志文件不改变。
 - 日志表格或结果表格聚焦时，`M` 作用于当前区域的一行或多行：目标全部已标记时统一取消，否则补齐全部未标记行；输入框不响应此绑定。
 - “高亮”菜单中的“轮换颜色”或 `Ctrl+D`（可修改）优先读取实际文字选区并去除首尾空白；没有文字选区时，读取当前区域选中的完整非空行并精确去重。若目标文字均已有启用的大小写敏感规则则统一移除；否则按颜色标签列表顺序轮换并补齐规则。文件会话将规则写入 SQLite，重新打开后恢复；正文、当前结果和全局结果共用预编译字面匹配器。“高亮”菜单中的“高亮配置… → 颜色标签”可新增、删除、重命名和取色；保存定义后引用同一标签 ID 的规则立即在所有窗口重新解析。
@@ -1369,34 +1245,14 @@ Windows 安装向导 [I001] - TWizardForm
 
 - [A693–A703] 旧规则原样迁入默认分组，保留原开关状态。首次初始化添加 Android Logcat、Java / Spring、Python、Nginx 错误日志、HTTP 访问日志五组预置；后续启动不重新加入已删除组。组名、规则、文字色、背景色及透明度均可编辑，关闭弹窗或取消不会发布草稿。
 - 分组切换只改变编辑对象；“设为当前分组”与总开关在保存后生效。删除当前组时选择剩余第一组并关闭着色。分组复制和预置恢复具有独立身份；至少保留一组。
-- [A693 / A706] 配置弹窗与侧边栏共用分组行样式：名称保持单行并预留完整字形高度，长名称横向省略；规则数与激活勾选占独立位置。名称不追加状态文字或圆点。仅着色开启且属于当前组时显示勾选，勾选位置始终保留；列表选中背景独立表示编辑对象或键盘焦点。侧边栏分组不显示悬停提示；配置弹窗保留完整组名提示。辅助功能名称仍包含完整组名、规则数和激活状态。两处分组行仅响应左键、键盘或触摸激活，右键不切换分组、不启用着色；分组名称输入框也不提供右键操作。
+- [A693] 高亮配置分组行：名称保持单行并预留完整字形高度，长名称横向省略并提供完整组名提示；规则数与激活勾选占独立位置。仅着色开启且属于当前组时显示勾选，列表选中背景表示编辑对象或键盘焦点。分组行仅响应左键、键盘或触摸激活；分组名称输入框不提供右键操作。
 - Android 预置识别 threadtime、time、brief 日志头，Nginx 规则限定日志头级别字段，HTTP 规则限定 Common/Combined 请求后的状态码字段。Java/Python 使用不区分大小写的完整 ASCII 关键词。正则的可选 `highlight` 命名捕获决定仅关键字着色的范围；没有该捕获时使用完整匹配，忽略空范围。普通关键词保留既有逐词匹配与同词后规则优先行为。
-- [A704–A707] 侧边栏点击分组立即提交启用请求；菜单与侧边栏立即显示本窗口最新请求的分组和开关状态，连续操作不会被较早请求的返回覆盖。后台串行保存并解析规则，数据库确认后所有窗口、正文、当前结果、全局与目录结果共享同一份解析结果；失败时显示错误并恢复最近成功保存的状态。关闭总开关不清除当前组。↑/↓、Home/End、PageUp/PageDown 移动列表焦点，Enter 启用分组。保存期间列表与开关保持可用，不将整块侧边栏临时禁用或变灰；配置弹窗自身的完整保存仍禁止重复提交。布局升级仅追加新面板，保留旧布局位置、宽度和显示状态。
 - 高亮配置仍以单事务保存，按实际编辑的组及高亮分类合并最新状态；快捷切换只保存当前组和开关，普通设置不会覆盖独立保存的规则。失败保留旧运行状态及弹窗草稿。日志着色不改变颜色标签、搜索匹配、快速查找及选中样式的覆盖关系。
 
-### 标记侧边栏
+## 2026-10-09 编号维护
 
-- `[A720–A721]` 默认位于左侧“历史”之后，只显示当前日志文件，随标签切换。行标记与文字标记按源行号升序合并，同一行只出现一次；取消行标记但仍有文字标记时继续保留。添加、编辑、删除及会话恢复后自动更新。
-- 每项采用固定高度，第一行显示源行号与日志摘要，第二行显示文字标记或“行标记”。长内容省略，悬停显示完整文字标记。无文件、索引准备、空列表、摘要加载、行不存在或不可读均有对应状态；文字标记按原文摘要校验，失效注释明确提示，不作为当前有效注释展示。
-- 单击或 Enter 同时定位正文和当前展示的结果区，正文获得焦点并停止末尾跟随。结果区仅在当前结果包含同一文件快照的目标源行时同步选中并滚动；支持当前文件、全部文件与目录搜索，折叠的文件分组先展开再定位。不包含目标时保留结果、搜索条件与结果模式。
-- ↑/↓、Home/End、PageUp/PageDown 移动列表选择。面板继承宽度调整、左右移动与布局保存；布局 v3 从 v1/v2 迁移时插入标记入口并保留既有面板顺序、宽度、显隐和活动面板。
-- 标记行集合保持压缩存储，虚拟列表只在后台读取可见条目及邻近摘要，最多缓存 512 项。隐藏面板、切换文件、标记修改和源文件重载会取消或作废旧摘要；异步分组定位再次核对文件、搜索标签及结果版本。
+工作区左右侧栏、垂直文件标签及 AI 控件已移除，旧编号停用且不复用。设置缩放由系统窗口边框提供；旧侧栏编号 A704 保持停用。A315 的独立滚动分类停用，内容并入 A312 常规。A185–A188 状态栏编码弹层停用，顶部编码菜单保留。新增 A800–A802、A804–A805 用于设置窗口和统一搜索标签控件；原保存/取消控件 A553–A555 移到设置窗口。
 
-### AI 日志分析侧边栏
+搜索面板展开状态按工作区标签记录：空工作区默认收起，文件默认展开；编辑模式隐藏搜索面板。搜索标签轨道的 A804 折叠独立于搜索面板展开。
 
-- Skills 管理 [A740] 保留 10 个默认功能入口，工作指导归并为文件操作、搜索与分析、标记与高亮、导航定位四类。颜色入口明确为「关键词颜色标签」，使用已有标签高亮关键词。目录和单项开关 [A734] 选择是否提供指导，不禁用对应工具；用户禁用、移除、编辑后保留选择。未编辑的预置内容随版本更新。
-- 搜索结果与汇总仅携带源文件身份、源行号、结果序号、引用链接和计数；Agent 选择相关行后再按需读取小范围上下文。长行可读取原搜索命中附近片段或按字符偏移续读，工具详情继续展示引用信息。最终回答按提示要求给出分析及行链接，不复述原日志行。新附加日志消息保留可点击行引用，并显示按需读取说明。
-- AI 文件切换保留原视口；关闭沿用应用的关闭确认设置，待确认时返回等待状态；文件查找只枚举当前捕获目录中符合现有筛选条件的文件，侧栏定位复用文件树显露入口。
-
-- `[A723–A725 / A759–A761]` 每个会话标签保留独立的输入草稿、日志附件、模型选择、引用范围和阅读位置。关闭当前标签优先切换相邻标签，关闭最后一个标签后显示新会话；关闭其他标签保留右键目标。关闭不会删除已保存会话，删除成功后才同时移除标签与历史记录。未发送草稿在当前窗口内保留，未输入的空标签关闭后不占历史记录。运行、保存、日志附件准备及异步会话操作期间暂停标签切换与关闭，避免回复或附件混入其他会话。
-
-- AI 配置弹窗与侧边栏的文字按钮共用应用层标签容器，为英文升部和降部保留完整行高；保留原有字号、按钮高度、间距、横向省略与辅助功能名称。配置标题采用相同行高，关闭按钮仍沿用保留动作节点的焦点处理。
-
-- 日志右键菜单的「添加到 AI 聊天」[A743] 适用于正文、换行视图、当前文件与全局搜索结果。选择以源文件和源行身份捕获，打开 AI 面板并添加可移除的日志附件；切换标签不改变目标。
-
-- `[A722–A740]` 默认添加到右侧，沿用侧栏拖动、宽度调整和布局恢复。布局版本 4 从版本 3 追加 AI，保留其他功能位置、宽度、当前展开功能与可见性。取消固定侧栏宽度上下限及 AI 激活时强制扩宽；恢复与拖动保留用户宽度，窗口空间不足时临时缩小，主日志区域与功能栏仍按实际空间布局。
-- 输出区只在用户处于底部时跟随增量，上滚保留阅读位置；Markdown 合并刷新；用户气泡与无气泡的 AI 正文采用不同背景，不展示角色标签和常驻复制按钮。同一轮过程合并至一个折叠区，引用资料在气泡上方。所有文字支持拖选，右键提供复制、添加到对话框和追加搜索，日志引用支持定位。输入采用组件的输入法组合处理，Enter 发送、Shift+Enter 换行。
-- 隐藏或移动面板保留实体、会话与任务，关闭窗口取消任务。最终记录保存完成前禁止切换会话；中断恢复不会重新执行已有工具。更多模型、范围、存储与技能说明见 [AI 日志分析](https://github.com/zhaiyanqi/vclogg2/wiki/AI-Analysis)。
-
-- MCP [A770–A772] 支持 stdio 与 Streamable HTTP 的工具发现及调用。启用状态用于后续分析；每轮独立持有连接，停止或结束释放连接。本地配置不作为模型上下文发送，工具发现和调用结果进入对话过程。测试只初始化服务并列出工具，不调用工具。
-- 记忆 [A773–A776] 支持手工管理，以及对话中的检索、保存与删除。默认只在用户明确要求时保存，自动保存由独立开关控制；相关内容会发送给当前模型。关闭使用保留本地记录，新查询重新读取数据。保存与删除按记录版本检查，冲突要求刷新，成功后同步所有窗口；历史聊天中的内容不随记忆删除。
+本轮源码依据：[settings_window.rs](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/crates/vclogg-app/src/workspace/settings_window.rs) · [search_tab_ui.rs](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/crates/vclogg-app/src/workspace/search_tab_ui.rs)。

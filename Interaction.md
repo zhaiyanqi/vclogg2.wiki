@@ -30,9 +30,9 @@
 
 再次启动不带路径时创建新窗口，带路径时转交到最近激活的窗口。最后一个窗口关闭后保存会话并退出，不常驻托盘。
 
-## 设置与编辑对话框
+## 设置窗口与编辑对话框
 
-设置使用草稿与预览，保存提交配置，取消撤回对应未提交的预览。文本输入拥有自己的编辑快捷键，避免单字母日志命令打断输入；快捷键录入框专门捕获组合键。Esc/Tab 继续用于退出与焦点导航。
+设置在独立窗口中打开，快捷键可再次关闭；高亮与历史管理进入同一窗口。设置使用草稿与预览，保存提交配置，取消撤回对应未提交的预览。文本输入拥有自己的编辑快捷键，避免单字母日志命令打断输入；快捷键录入框专门捕获组合键。Esc/Tab 继续用于退出与焦点导航。
 
 过滤器勾选会更新查询草稿并保持弹层打开，添加正则过滤器时可自动开启正则；删除该项不会擅自关闭正则。文字标记必须通过按钮确认提交，失焦和滚轮不提交草稿。独立的历史删除操作一旦保存，不会因取消外层编辑而撤销。
 
@@ -42,3 +42,5 @@
 
 
 源码依据：[log_presentation.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace/log_presentation.rs) · [tab_lifecycle.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace/tab_lifecycle.rs) · [document_commands.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace/document_commands.rs)。
+
+搜索标签统一显示并可独立折叠；关闭文件的最后一个搜索标签会关闭该文件，具体见[搜索与过滤](https://github.com/zhaiyanqi/vclogg2/wiki/Search-and-Filters)。
