@@ -4,7 +4,7 @@
 
 ```text
 ┌ 标题栏：文件 / 编辑 / 视图 / 工具 / 高亮 / 编码 / 收藏 / 帮助 ┐
-│ 文件工具栏：打开 · 重载 · 收藏 · 跟随 · 路径 · 大小 · 编码 · 行位置 │
+│ 文件工具栏：打开 · 重载 · 收藏 · 跟随 · 路径面包屑 │
 │ 标签栏：已打开文件 / 空白工作区 / 所有标签菜单                   │
 ├───────────────────────────────────────────────────────┤
 │ 正文：标记列 │ 源行号 │ 日志内容（含高亮和文字标记）            │
@@ -13,7 +13,7 @@
 │ 结果：模式 · 结果统计 · 新标签 / 保存 / 合并                     │
 │ 当前文件命中，或按文件分组的全局 / 目录命中                     │
 ├───────────────────────────────────────────────────────┤
-│ 状态栏：工作区状态及通知入口                                  │
+│ 状态栏：搜索标签 · 大小 · 编码 · 行位置 · 通知                                  │
 └───────────────────────────────────────────────────────┘
 ```
 
@@ -32,7 +32,7 @@
 
 ## 文件工具栏与标签
 
-路径是可选择复制的只读输入，右侧有独立复制按钮。文件大小、编码和源行位置用于判断当前正在查看的文件及位置。收藏和末尾跟随有各自状态；自动刷新期间工具栏保持稳定，主动打开和重载有加载反馈。
+路径使用面包屑，右侧有独立复制按钮；目录节点可打开目录，右键提供目录操作。文件大小、编码和源行位置在状态栏显示；编码为静态文字，重新检测与复制编码通过顶部“编码”菜单操作。收藏和末尾跟随有各自状态；自动刷新期间工具栏保持稳定，主动打开和重载有加载反馈。
 
 标签可关闭、拖动排序、重命名显示标题，并从右键菜单复制或移动到其他窗口。“重命名标签”不重命名磁盘文件。标签很多时可用“所有标签”菜单定位。
 
@@ -48,9 +48,8 @@
 
 ## 弹层与通知
 
-设置、高亮、过滤器、历史和文字标记使用对话框；菜单和小型配置使用弹出层。Esc 优先关闭当前最上层弹层，再恢复相应焦点。状态栏通知入口可查看本次运行的通知历史；关闭弹出通知仍保留历史，再开启不会重播旧消息。
+设置使用独立窗口，高亮与历史管理位于其中；过滤器和文字标记使用对话框；菜单和小型配置使用弹出层。Esc 优先关闭当前最上层弹层，再恢复相应焦点。工作区左右功能侧栏与 AI 已移除。状态栏统一搜索标签提供新增、列表和折叠入口；通知入口仍可打开覆盖窗口全高的通知面板，查看本次运行的通知历史；关闭弹出通知仍保留历史，再开启不会重播旧消息。
 
 参见[交互操作](https://github.com/zhaiyanqi/vclogg2/wiki/Interaction)了解手势，[设置](https://github.com/zhaiyanqi/vclogg2/wiki/Settings)了解各分类，[UI 验收规格](https://github.com/zhaiyanqi/vclogg2/wiki/UI-Acceptance)查看历史主题规格预览。
 
-
-源码依据：[render_shell.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace/render_shell.rs) · [log_presentation.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/workspace/log_presentation.rs) · [notifications.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/notifications.rs)。
+源码依据：[render_shell.rs](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/crates/vclogg-app/src/workspace/render_shell.rs) · [search_tab_ui.rs](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/crates/vclogg-app/src/workspace/search_tab_ui.rs) · [settings_window.rs](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/crates/vclogg-app/src/workspace/settings_window.rs)。

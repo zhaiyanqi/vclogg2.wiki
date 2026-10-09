@@ -12,3 +12,5 @@
 | [过滤器 UUID 分支验收](https://github.com/zhaiyanqi/vclogg2/wiki/Filter-Branch-Acceptance) | 发行前操作清单 | 列出应检查项目，不表示这些操作本次都已执行 |
 
 新验收记录请明确日期、源码提交、操作系统、数据集、命令、实际结果与未验证项。过期结论通过页首提示关联当前说明，保留原始数据用于回溯。
+
+- [AI 日志分析（移除前说明）](https://github.com/zhaiyanqi/vclogg2/wiki/Archive-AI-Analysis)：当前版本已移除，不作为现行功能说明。

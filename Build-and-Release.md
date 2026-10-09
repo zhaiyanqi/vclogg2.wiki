@@ -2,7 +2,7 @@
 
 [Wiki 首页](https://github.com/zhaiyanqi/vclogg2/wiki) · [文档维护](https://github.com/zhaiyanqi/vclogg2/wiki/Documentation)
 
-> 文档迁移基线：2026-09-08，源码 `65fa1d4`。保留原有实现与验证边界；本次整理没有执行构建或 GUI 验收。
+> 原文迁移基线为 2026-09-08；依赖、设置窗口、搜索标签及交付前置条件按 2026-10-09 的 `b14c8db` 更新。历史验证结论不代表本次重跑；本次没有执行构建或 GUI 验收。
 
 VCLogg2 在 Windows、macOS 与 Linux 上提供同一套产品能力。三平台使用同一份 `Cargo.lock`，分别由对应原生 runner 构建；平台差异只存在于安装格式、系统注册方式、代码签名和运行库。
 
@@ -21,7 +21,7 @@ macOS/Linux 可先构建再启动 Debug 二进制：
 ./target/debug/vclogg2
 ```
 
-首次执行需要网络访问来解析 GPUI 与 gpui-component；后续可复用 Cargo 缓存。平台依赖和完整构建命令见[源码构建](https://github.com/zhaiyanqi/vclogg2/wiki/Building)。
+首次执行需要网络访问来下载 GPUI Kit 及其依赖；后续可复用 Cargo 缓存。平台依赖和完整构建命令见[源码构建](https://github.com/zhaiyanqi/vclogg2/wiki/Building)。
 
 ## 三平台 Release 产物
 
@@ -43,7 +43,7 @@ winget install --id JRSoftware.InnoSetup --exact --source winget
 
 Windows x64 产物输出位于 `dist/windows-x86_64/`：
 
-- `vclogg-<version>-windows-x86_64-portable/`：仅包含 `vclogg2.exe`、README 和许可证的暂存目录；
+- `vclogg-<version>-windows-x86_64-portable/`：包含 `vclogg2.exe`、`rg.exe`、README 和许可证的暂存目录；
 - `vclogg-<version>-windows-x86_64-portable.zip`：便携版，解压后直接运行，数据写入 EXE 同级 `VCLogg2` 子目录；
 - `vclogg-<version>-windows-x86_64-setup.exe`：安装版；
 - `vclogg2-<version>-windows-x86_64-symbols.zip`：仅供开发侧崩溃分析的 PDB，不上传为用户包。
@@ -179,3 +179,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package-server-release.ps1 -Ver
 可选公开描述文件：Bash 使用 `--client-key-file /path/to/client-public-key.json`，PowerShell 使用 `-ClientKeyFile D:\path\to\client-public-key.json`。也可使用 `VCLOGG_CLIENT_KEY_ID` 和 `VCLOGG_CLIENT_PUBLIC_KEY`；CI 从同名 Repository Variables 读取。默认鉴权配置要求部署者提供受信任公钥；不设置构建公钥时依然能打包，运行前需配置 `client_auth.public_keys` 或按实际协议调整服务配置。私钥不属于服务端构建输入。
 
 验证范围：此次仅完成脚本/工作流静态检查；未运行 Go/管理端构建、Go 测试、PowerShell 打包或远程 GitHub Actions，也未创建发布版本。
+
+## 当前打包前置条件
+
+桌面三个打包脚本仍要求 ripgrep：Windows 从 PATH 查找 `rg.exe`；macOS/Linux 从 PATH 查找 `rg`，不存在即失败。程序与 ripgrep 许可证一起打包。安装命令见[源码构建](https://github.com/zhaiyanqi/vclogg2/wiki/Building#桌面打包额外依赖ripgrep)。本次仅核对脚本，没有执行打包或验证发行产物。

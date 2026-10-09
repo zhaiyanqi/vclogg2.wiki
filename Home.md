@@ -1,6 +1,6 @@
 # VCLogg2 Wiki
 
-VCLogg2 是使用 **Rust、GPUI 与 GPUI Component** 构建的跨平台原生桌面日志查看器，面向大文件阅读、关键词检索、跨文件排查和持续增长的日志。源日志保持只读；设置、会话、标记与缓存由应用独立保存。
+VCLogg2 是使用 **Rust 与 GPUI Kit** 构建的跨平台原生桌面日志查看器，面向大文件阅读、关键词检索、跨文件排查和持续增长的日志。源日志保持只读；设置、会话、标记与缓存由应用独立保存。
 
 [项目仓库](https://github.com/zhaiyanqi/vclogg2) · [下载安装](https://github.com/zhaiyanqi/vclogg2/releases/latest) · [中文官网](https://zhaiyanqi.github.io/vclogg2/zh.html) · [English website](https://zhaiyanqi.github.io/vclogg2/) · [反馈问题](https://github.com/zhaiyanqi/vclogg2/issues)
 
@@ -27,8 +27,6 @@ VCLogg2 是使用 **Rust、GPUI 与 GPUI Component** 构建的跨平台原生桌
 
 ### 使用与交互
 
-- [AI 日志分析](https://github.com/zhaiyanqi/vclogg2/wiki/AI-Analysis)：模型连接、Skills、本地会话及日志操作。
-
 - [界面导览](https://github.com/zhaiyanqi/vclogg2/wiki/Interface)、[交互操作](https://github.com/zhaiyanqi/vclogg2/wiki/Interaction)、[键盘快捷键](https://github.com/zhaiyanqi/vclogg2/wiki/Keyboard-Shortcuts)。
 - [搜索与过滤](https://github.com/zhaiyanqi/vclogg2/wiki/Search-and-Filters)、[动态日志](https://github.com/zhaiyanqi/vclogg2/wiki/Live-Logs)、[结果导出](https://github.com/zhaiyanqi/vclogg2/wiki/Result-Export)。
 - [标记与高亮](https://github.com/zhaiyanqi/vclogg2/wiki/Marks-and-Highlighting)、[行内文字标记](https://github.com/zhaiyanqi/vclogg2/wiki/Row-Tags)。
@@ -48,6 +46,6 @@ VCLogg2 是使用 **Rust、GPUI 与 GPUI Component** 构建的跨平台原生桌
 
 ## 版本与阅读约定
 
-本次文档依据 2026-09-08 的仓库源码整理。Wiki 描述的是文档标明的源码基线，已下载的 Release 可能更早；请先在“帮助 → 关于”核对版本。**已实现不等于已经在所有平台、显卡、窗口尺寸和日志负载下验收。** 平台安装、安全提示及性能以对应发行包和实际环境为准。
+设置、搜索标签、布局、依赖与构建说明更新至 2026-10-09 的源码 `b14c8db`；历史验收页保留原日期与范围。AI 和工作区侧边栏已移除，旧说明转入历史档案。Wiki 描述的是文档标明的源码基线，已下载的 Release 可能更早；请先在“帮助 → 关于”核对版本。**已实现不等于已经在所有平台、显卡、窗口尺寸和日志负载下验收。** 平台安装、安全提示及性能以对应发行包和实际环境为准。
 
 正文以简体中文维护，页面文件名使用稳定的英文短名，便于链接和 Git 维护。右侧分类导航在每页都可使用。README 保留产品入口，详细文档统一在 Wiki 维护。

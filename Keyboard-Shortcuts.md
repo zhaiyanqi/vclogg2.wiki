@@ -10,7 +10,7 @@
 | 聚焦主搜索栏 | Ctrl+F | ⌘F | 工作区 |
 | 页内查找 | Ctrl+Shift+F | ⌘⇧F | 最后实际点击的正文或结果区域 |
 | 关闭当前标签 | Ctrl+W | ⌘W | 工作区 |
-| 打开设置 | Ctrl+, | ⌘, | 工作区 |
+| 打开 / 关闭设置窗口 | Ctrl+, | ⌘, | 工作区及设置窗口 |
 | 切换搜索大小写 | Alt+C | ⌥C | 工作区 |
 | 文件末尾 | Ctrl+End | ⌘End | 工作区 |
 | 轮换颜色标签 | Ctrl+D | ⌘D | 有选中文字或日志行 |
@@ -55,3 +55,5 @@ macOS 紧凑键盘上 Home/End/Page 键可能需要 Fn 组合，F5/F11 也可能
 
 
 源码依据：[actions.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/actions.rs) · [state_store.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/state_store.rs) · [settings_dialog.rs](https://github.com/zhaiyanqi/vclogg2/blob/65fa1d4fa7f44984825fa84758515a03d2157aeb/crates/vclogg-app/src/settings_dialog.rs)。
+
+设置窗口内，Ctrl/⌘+S 保存，Ctrl/⌘+W 或 Esc 关闭；未提交预览随取消恢复。
