@@ -1,33 +1,33 @@
-# 快速上手
+# 第一次排查：找到超时前的那一行
 
-## 第一次排查：从日志找到上下文
+[English](https://github.com/zhaiyanqi/vclogg2/wiki/EN-Getting-Started) · [指南首页](https://github.com/zhaiyanqi/vclogg2/wiki/Home)
 
-1. 启动 VCLogg2，用“文件 → 打开日志”或 `Ctrl+O`（macOS：`⌘O`）选择一个或多个日志。也可把文件拖入工作区。
-2. 大文件先显示预览，完整索引就绪后再使用全文件搜索、跳行和末尾定位。空工作区可从最近文件、收藏或“上一次文件”继续工作。
-3. 点击正文中感兴趣的行。双击可选词，在同一逻辑行内拖动可选文字，跨行拖动进入行选择。
-4. 使用 `Ctrl+F`（macOS：`⌘F`）聚焦主搜索栏。确认范围为“当前”，输入 `error|timeout`，关闭正则，然后按 Enter。
-5. 等搜索完成后查看结果。点击命中行会把正文定位到对应源行；行号属于源文件，不是结果列表编号。
-6. 在关注的日志行按 `M` 添加行标记；选择单行后按 `N` 打开文字标记编辑器。为它添加一段调查说明，保存后显示在日志行上。
-7. 在结果模式中选择“标记与匹配”“仅匹配”或“仅标记”。需要保留检索结果时，使用“保存…”导出，或“新标签打开”继续分析。
+一笔请求重试后超时了。想知道它在等哪个服务，可以先搜到错误，再回原文读它的上一行。
 
-## 三个容易混淆的入口
+## 打开示例
 
-| 入口 | 适合做什么 |
-| --- | --- |
-| 主搜索，Ctrl/⌘+F | 按查询生成结果集合，可选当前、全局或目录 |
-| 页内查找，Ctrl/⌘+Shift+F | 在最后实际点击的正文或结果区域逐处定位 |
-| 末尾跟随 | 当前受监测日志刷新后自动滚到最新行 |
+把[示例日志](https://raw.githubusercontent.com/wiki/zhaiyanqi/vclogg2/examples/checkout.txt)保存到本机，也可以把下面五行复制到纯文本文件 `checkout.txt`。在 VCLogg2 选择 **文件 → 打开…**，选中这个文件。日志会在独立标签里按原顺序显示。
 
-`Ctrl/⌘+Shift+F` 在本项目中是页内查找，不是切换目录搜索的快捷键。主搜索和页内查找分别拥有选项和显示方式。
+```text
+09:14:02 INFO  id=42 request started
+09:14:03 WARN  id=42 retry
+09:14:04 INFO  id=42 peer=payments
+09:14:05 ERROR id=42 timeout
+09:14:06 INFO  id=42 request closed
+```
 
-## 多文件排查
+## 找到超时现场
 
-把相关文件打开为多个标签，选择“全局”范围，再用范围设置选择参与文件。要搜索磁盘目录，改用“目录”范围并设置路径、后缀及递归条件。全局结果按文件分组，可以折叠分组；目录命中可按需打开源文件。
+1. 按 **Ctrl+F**（macOS 用 **⌘F**）聚焦主搜索框。范围选 **当前**，关闭正则。
+2. 输入 `retry|timeout`，按 **Enter**。这里的竖线表示两个词命中任意一个即可。在结果区选 **仅匹配**。
+3. 点击结果里的 **第 4 行**。上方原文会定位到这次超时。往上看一行，第 **3** 行的 `peer=payments` 就是请求当时在等待的服务。
 
-## 跟踪实时日志
+![操作示意：上方是五行原文，下方只留下第 2、4 行；点击结果第 4 行可以回看它前后的记录](https://raw.githubusercontent.com/wiki/zhaiyanqi/vclogg2/images/zh-CN/search-context.png)
 
-让日志保持为前台活动标签，点击工具栏“末尾跟随”。关闭跟随后仍会刷新当前受监测文件，但保持阅读位置。后台窗口和未选中标签不会持续监测。严格重新读取文件时使用 F5。
+如果结果少于两条，检查 **设置 → 搜索** 的每文件命中上限，调为 0（不限）后重新搜索。
 
-## 调整阅读体验
+## 把线索留下来
 
-“工具 → 设置”可以调整语言、主题、系统字体、日志字号、行距和滚轮。`W` 切换换行；正文与结果有各自滚动位置。详细操作见[界面](https://github.com/zhaiyanqi/vclogg2/wiki/Interface)、[交互](https://github.com/zhaiyanqi/vclogg2/wiki/Interaction)、[搜索](https://github.com/zhaiyanqi/vclogg2/wiki/Search-and-Filters)和[快捷键](https://github.com/zhaiyanqi/vclogg2/wiki/Keyboard-Shortcuts)。
+在**上方原文点选第 3 行**，按 **M**，行旁会出现一个圆点。把结果切到 **标记与匹配**，就能把第 **2、3、4** 行放在一起读。需要把这次重试、上游服务名和超时记录留给同事时，右键结果区，选择 **保存到文件…**。
+
+想知道 `payments` 那边发生了什么？下一组示例把网关和支付服务的记录放在两个文件里。搜同一个请求 ID，就能排出两边的先后顺序。也可以留在这份五行样例，给第 3 行加上排查备注。[跨文件追这笔请求](https://github.com/zhaiyanqi/vclogg2/wiki/Search-and-Filters#在磁盘目录里找同一笔请求) · [学习怎样给一行加备注](https://github.com/zhaiyanqi/vclogg2/wiki/Row-Tags#在一行旁边留备注)

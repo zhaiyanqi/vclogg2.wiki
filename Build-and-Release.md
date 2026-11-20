@@ -1,8 +1,9 @@
 # 交付说明
 
-[Wiki 首页](https://github.com/zhaiyanqi/vclogg2/wiki) · [文档维护](https://github.com/zhaiyanqi/vclogg2/wiki/Documentation)
+[English](https://github.com/zhaiyanqi/vclogg2/wiki/EN-Build-and-Release) · [Home / 首页](https://github.com/zhaiyanqi/vclogg2/wiki/Home)
 
-> 原文迁移基线为 2026-09-08；依赖、设置窗口、搜索标签及交付前置条件按 2026-10-09 的 `b14c8db` 更新。历史验证结论不代表本次重跑；本次没有执行构建或 GUI 验收。
+[Wiki 首页](https://github.com/zhaiyanqi/vclogg2/wiki/Home) · [文档维护](https://github.com/zhaiyanqi/vclogg2/wiki/Documentation)
+
 
 VCLogg2 在 Windows、macOS 与 Linux 上提供同一套产品能力。三平台使用同一份 `Cargo.lock`，分别由对应原生 runner 构建；平台差异只存在于安装格式、系统注册方式、代码签名和运行库。
 
@@ -111,16 +112,18 @@ Windows x64 产物输出位于 `dist/windows-x86_64/`：
 
 - 单实例和多原生窗口；Windows 按用户与数据目录使用命名管道，macOS/Linux 使用权限受限的 Unix domain socket；
 - 终端参数和多文件拖放；macOS 声明文档类型，Linux 安装器注册 desktop/MIME，Windows 两种包不主动注册文件关联；
-- 仅对应用自有临时结果提供系统废纸篓清理，源日志始终只读；
+- 仅对应用自有临时结果提供系统废纸篓清理，普通浏览不写源日志，显式编辑保存除外；
 - 平台强文件身份索引缓存：Windows 使用卷/文件标识与 USN，macOS/Linux 使用设备号、inode 与 ctime；
-- “帮助 → 检查更新”统一在系统浏览器中打开项目 GitHub Releases 页面；
+- “帮助 → 检查更新”读取官网版本清单，发现更高版本后显示更新说明和下载入口，失败时打开 GitHub Releases；
 - 相同日志查看、搜索、导出、会话、云端过滤器和多窗口行为。
 
 macOS 默认快捷键主修饰键为 `Command`，Windows/Linux 为 `Ctrl`。这是原生交互约定，不是功能裁剪。
 
 ## 版本发布与更新入口
 
-客户端不访问 GitHub Releases API，不检查版本，不下载发布包，也不启动独立安装助手。“帮助 → 检查更新”直接调用系统 URL 打开能力访问 `https://github.com/zhaiyanqi/vclogg2/releases`。菜单中的“关于 ver.<版本>”使用当前可执行文件的构建版本，方便用户在下载前自行核对。
+“帮助 → 检查更新”每次优先请求官网 `https://zhaiyanqi.github.io/vclogg2/latest.json`，不再使用 24 小时缓存命中或失败退避跳过请求。成功后按 SemVer 比较版本并覆盖缓存和成功时间；仅严格较新时显示说明与下载入口，相同或更旧的远程版本显示“未发现更新”。请求失败时回退到有效缓存，显示连接失败、上次成功检查的本地时间（含时区）及无法确认是否有更新；缓存版本不称为“最新版本”，也不用于提示“未发现更新”。缓存严格较新时仍可查看说明和下载页面。失败不覆盖成功时间或清空缓存；没有有效缓存时提示失败并打开 Releases 首页。缓存保存在 SQLite，跨重启有效；存储不可用时保留进程内缓存。多个窗口共享进行中的检查。连接超时 5 秒、总超时 10 秒，不自动重试；可再次手动检查。不在启动时联网，不自动下载或安装。
+
+Pages 部署在 `_site/latest.json` 生成清单，使用工作流令牌读取 GitHub 最新正式 Release，校验稳定版标签、发布时间、官方链接和四种桌面安装包；不把 main 的占位版本或预发布版写入清单。生成失败则不部署，保留上一份官网。Release 发布、编辑、删除，以及标签发布构建成功后会重新部署官网；后者使用 `workflow_run`，覆盖 `GITHUB_TOKEN` 创建 Release 不触发普通 Release 事件的情况。仅部署端访问 Releases API，客户端无须令牌。
 
 发布正式版本前，提交并推送干净的 `main`，创建指向当前提交的 `v<SemVer>` 标签，然后执行：
 
@@ -130,7 +133,7 @@ git tag -a "v${VERSION}" -m "VCLogg2 v${VERSION}"
 ./scripts/publish-github-release.sh "v${VERSION}"
 ```
 
-脚本只接受干净且与 `origin/main` 完全一致的 `main`，校验已存在且指向当前提交的标签，运行 `scripts/check.sh` 后推送标签。GitHub Action 收到标签后负责桌面三平台和服务端构建与 Release 创建；`--yes` 可跳过交互确认，`--remote <名称>` 可替换默认 `origin`。普通推送 `main` 不触发常规 CI；涉及 `doc/**` 或 Pages 工作流的变更会触发官网部署；手动运行 release workflow 只保留 Artifacts，不创建 GitHub Release。
+脚本只接受干净且与 `origin/main` 完全一致的 `main`，校验已存在且指向当前提交的标签，运行 `scripts/check.sh` 后推送标签。GitHub Action 收到标签后负责桌面三平台和服务端构建与 Release 创建；`--yes` 可跳过交互确认，`--remote <名称>` 可替换默认 `origin`。普通推送 `main` 不触发常规 CI；涉及 `doc/**`、`wiki/**`、文档构建脚本或 Pages 工作流的变更会触发官网与文档一同部署；手动运行 release workflow 只保留 Artifacts，不创建 GitHub Release。
 
 GitHub 仓库写权限构成发布信任边界。Windows 未配置签名时生成未签名的便携版和安装版，文件名不区分签名状态；Microsoft Artifact Signing 与 PFX 后端中，前者通过 GitHub OIDC 使用 HSM 托管私钥，后者从加密 Secrets 临时还原适用的可导出证书。启用任一后端时必须通过 Authenticode 信任链与 RFC 3161 时间戳验证，上传前还会解压便携 ZIP 并校验安装 EXE 的签名；PFX 临时文件会在成功或失败后删除。macOS 正式公开分发仍应增加 Developer ID 签名和公证。
 
@@ -183,3 +186,19 @@ powershell -ExecutionPolicy Bypass -File scripts/package-server-release.ps1 -Ver
 ## 当前打包前置条件
 
 桌面三个打包脚本仍要求 ripgrep：Windows 从 PATH 查找 `rg.exe`；macOS/Linux 从 PATH 查找 `rg`，不存在即失败。程序与 ripgrep 许可证一起打包。安装命令见[源码构建](https://github.com/zhaiyanqi/vclogg2/wiki/Building#桌面打包额外依赖ripgrep)。本次仅核对脚本，没有执行打包或验证发行产物。
+
+点击检查后立即显示等待弹窗，不依赖通知设置；完成后在同一弹窗显示更新内容或“未发现更新”。等待期间关闭弹窗后，后台仅完成缓存，不再显示结果或跳转浏览器。
+
+## 跨版本更新记录
+
+官网生成脚本分页读取 GitHub 发布历史，排除草稿、预发布和非稳定 SemVer 标签，按语义版本倒序保留最近 30 个稳定版。最新版本仍必须具有四种桌面包。清单保留旧的顶层字段以兼容旧客户端，并增加 `releases` 和 `history_complete`；客户端对顺序、重复版本、链接和最多 30 条的限制进行校验，响应上限为 8 MiB。超限或元数据无效时中止部署，不截断说明。
+
+客户端仅请求一次清单，显示当前版本之后至最新版本的全部可用记录，默认展开最近 3 个版本，每个版本可独立展开或折叠。已是最新版或当前版本更高时，只展示最新版说明。若当前版本早于清单覆盖范围，明确标注为部分记录，并提供“查看完整发布历史”；旧单版本清单也采用保守的覆盖提示。
+
+清单保留各版本不兼容变更与迁移要求的原文提取字段，供旧客户端使用。发布说明使用 `Breaking Changes` / `不兼容变更`、`Migration` / `迁移` 标题；生成脚本保留这些章节，并保守收集正文中含相关关键词的完整段落或列表块，不自动改写或总结。未明确写入发布说明的迁移要求无法凭空推断，发布者必须将要求记录在对应章节。
+
+## 更新日志语言
+
+官网清单的 `localized_notes` 按 `zh-CN` 与 `en` 保存各版本正文及重要说明。生成时按 Release 的 `## 简体中文` / `## English` 分区拆分，不自动翻译；保留原双语字段供旧客户端使用。客户端按当前应用语言选择正文，两种语言共用一次请求和缓存，切换语言无需重新联网。旧清单和旧缓存仍按语言标题读取；无法识别或缺少对应语言时显示明确提示，不自动混入另一种语言。缺少译文时，对应版本正文提示查看原发布页面。
+
+发现更高版本时，更新结果界面仅展示当前版本、最新版本及逐版本发布说明，不再增加“版本更新差异”标题或单独的重要变更汇总。原发布说明中的不兼容变更及迁移内容仍随对应版本正文完整展示。清单中的重要说明字段保留，兼容旧客户端。

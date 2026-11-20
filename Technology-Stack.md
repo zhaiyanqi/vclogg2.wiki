@@ -1,5 +1,7 @@
 # 技术栈
 
+[English](https://github.com/zhaiyanqi/vclogg2/wiki/EN-Technology-Stack) · [Home / 首页](https://github.com/zhaiyanqi/vclogg2/wiki/Home)
+
 ## 工作区与依赖
 
 | 层 / 技术 | 在项目中的作用 |
@@ -43,4 +45,4 @@ core 不依赖 app/data，data 不依赖 app，core/data 不依赖 GPUI。`vclog
 
 构建环境和命令见[源码构建](https://github.com/zhaiyanqi/vclogg2/wiki/Building)。
 
-源码依据：[Cargo.toml](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/Cargo.toml) · [Cargo.lock](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/Cargo.lock) · [Cargo.toml](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/crates/vclogg-app/Cargo.toml) · [README.md](https://github.com/zhaiyanqi/vclogg2/blob/b14c8db4862c2495816d63bde34c80210a793e05/compat/xim-ctext/README.md)。
+源码依据：[Cargo.toml](https://github.com/zhaiyanqi/vclogg2/blob/main/Cargo.toml) · [Cargo.lock](https://github.com/zhaiyanqi/vclogg2/blob/main/Cargo.lock) · [Cargo.toml](https://github.com/zhaiyanqi/vclogg2/blob/main/crates/vclogg-app/Cargo.toml) · [README.md](https://github.com/zhaiyanqi/vclogg2/blob/main/compat/xim-ctext/README.md)。

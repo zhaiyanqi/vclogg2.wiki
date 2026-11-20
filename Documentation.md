@@ -1,75 +1,79 @@
-# 文档组织与维护
+# 文档维护与 GitHub Pages
 
-## 单一维护位置
+[English](https://github.com/zhaiyanqi/vclogg2/wiki/EN-Documentation) · [Home / 首页](https://github.com/zhaiyanqi/vclogg2/wiki/Home)
 
-主仓库保留英文 `README.md` 与中文 `README.zh-CN.md`，用于产品简介、下载和文档入口；详细项目说明、使用、技术和验收资料在这个 Wiki 维护。`doc/` 继续承载 GitHub Pages 官网与静态资源。
+## 阅读指南怎样组织
 
-第三方源码自带 README、补丁来源 README、图标资源 README 和许可证保留在源码旁，避免破坏上游归属和素材维护上下文。它们是随源码分发的局部说明，不再作为项目使用文档目录。
+侧栏从一次完整排查开始，日常操作放在前面，排障与开发参考各有入口。按读者区分入口参考了 [OBS Studio Wiki](https://github.com/obsproject/obs-studio/wiki)，按主题组织目录参考了 [qBittorrent Wiki](https://github.com/qbittorrent/qBittorrent/wiki)。
 
-## 组织约定
+功能页把操作和能观察到的结果放在一起。入门用同一份五行日志，读者可以对照源行、查询和结果。分步配图参考了 [OBS 快速入门](https://obsproject.com/kb/quick-start-guide)，点选结果后解释上下文的方式参考了 [Wireshark 用户指南](https://www.wireshark.org/docs/wsug_html_chunked/ChapterWork.html)。
 
-- `Home.md` 是首页，按阅读任务给出入口；`_Sidebar.md` 提供跨页分类导航；`_Footer.md` 提供项目入口和版本提醒。
-- 页面使用稳定英文短名，标题和正文以简体中文为主；更名时同步所有导航及 README/官网链接。
-- 新用户操作放在使用区，实现约束放在开发区，阶段性检查与数据放在档案区。
-- 图片随 Wiki 放在 `assets/`；不链接开发机绝对路径。本次迁移的源码证据使用固定提交链接，便于核对。
-- UI 结构在 `UI-Layout` 维护，沿用已有 A 编号，不因为迁移重编号。
+两种语言共用三份文本样例，各自的 `images/` 目录保存对应语言的图。修改[五行入门日志](https://raw.githubusercontent.com/wiki/zhaiyanqi/vclogg2/examples/checkout.txt)时，一起核对命中行号、标记位置和动态追加练习。修改 [gateway.txt](https://raw.githubusercontent.com/wiki/zhaiyanqi/vclogg2/examples/incident/gateway.txt) 或 [payments.txt](https://raw.githubusercontent.com/wiki/zhaiyanqi/vclogg2/examples/incident/payments.txt) 时，一起核对目录搜索的命中数、合并图里的四个时间，以及正文给出的时间差。
 
-该结构采用 GitHub 官方支持的[首页及页面编辑](https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages)、[自定义侧栏与页脚](https://docs.github.com/en/communities/documenting-your-project-with-wikis/creating-a-footer-or-sidebar-for-your-wiki)机制。
+## 文档工具选择
 
-## 在本地编辑 Wiki
+“get book”可能指 **GitBook**，当前产品支持托管文档和 GitHub/GitLab 同步。仓库同步不等于在本仓库构建静态产物并发布到 GitHub Pages。
 
-Wiki 已初始化后，它是独立 Git 仓库，可放在主仓库旁边：
+| 方案 | 案例与部署 | 本项目适配 |
+| --- | --- | --- |
+| mdBook | Rust 官方教程和 mdBook 自身文档；Markdown → 静态 HTML → Pages | 本次采用，适合 Rust 项目，自带目录和搜索，无需前端依赖树 |
+| Docusaurus | Docusaurus 官方文档；Node 构建静态站后部署 Pages | 适合复杂 React 文档站，配置和依赖更多 |
+| GitBook | 文档托管与仓库同步 | 适合托管编辑，本项目同仓 Pages 部署无需引入 |
 
-```bash
-git clone https://github.com/zhaiyanqi/vclogg2.wiki.git
-cd vclogg2.wiki
-git pull --ff-only
-# 编辑对应 Markdown、检查页面链接与 assets
-git diff --check
-git add Home.md _Sidebar.md
-git commit -m "docs: update wiki navigation"
-git push origin master
+参考：[mdBook 简介](https://rust-lang.github.io/mdBook/)、[mdBook CI](https://rust-lang.github.io/mdBook/continuous-integration.html)、[Docusaurus 部署](https://docusaurus.io/docs/deployment)、[GitBook Git Sync](https://www.gitbook.com/features/git-sync)、[GitHub 自定义 Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。核对日期 2026-10-11；本项目固定 mdBook **0.4.52** 用于可复现构建，不表示它是最新版本。
+
+## 源文件与产物
+
+```text
+wiki/README.md          仓库文档入口
+wiki/en/               英文页面、SUMMARY.md、book.toml
+wiki/zh-CN/            对应中文页面、SUMMARY.md、book.toml
+wiki/archive/          旧 Wiki 原始快照与 SHA-256 清单，不发布
+ doc/                  现有官网与资源
+scripts/build-docs.py   校验、构建两种语言、合并官网、检查产物
+_site/                 生成的 Pages 产物，Git 忽略
 ```
 
-本 Wiki 当前分支为 `master`；主项目默认分支是 `main`，二者不要混用。推送 Wiki 不会触发主项目 Release 工作流；主仓库的 README、网站和删除旧文档需要另外提交。
+当前页面都有跳转同主题另一语言的链接。文件名与章节顺序成对维护，Markdown 链接在仓库内可用，mdBook 将其转换为 HTML 链接。历史证据保留原始语言。
 
-## 何时更新哪页
+## 本地构建与预览
 
-| 变更 | 同步文档 |
-| --- | --- |
-| 功能范围或限制 | Implementation-Status、相关使用专题 |
-| 快捷键、默认设置 | Keyboard-Shortcuts、Settings |
-| UI 节点、菜单、交互 | UI-Layout、Interface、Interaction |
-| 分层、状态和异步协议 | Architecture、Technology-Stack |
-| 构建、打包、签名或 Actions | Building、Build-and-Release、Installation |
-| 数据路径、缓存或隐私 | Data-and-Privacy |
-| 新的性能/平台验收 | 对应日期档案及 Archive 索引 |
+安装 Python 3.9+ 和 mdBook 0.4.52，可使用[官方预编译发行包](https://github.com/rust-lang/mdBook/releases/tag/v0.4.52)，或通过 Cargo 安装文档工具：
 
-## 官网与 README
+```sh
+cargo install mdbook --version 0.4.52 --locked
+python3 scripts/build-docs.py
+python3 -m http.server 8000 --directory _site
+```
 
-英文官网 `doc/index.html` 与中文官网 `doc/zh.html` 共用 `doc/assets/styles.css` 和 `doc/assets/main.js`。两种语言的内容、章节编号和语言切换链接应同步，切换保留当前章节。各页分别维护 lang、canonical、Open Graph 和 JSON-LD，通过 hreflang 关联，x-default 指向英文首页；站点地图包含两种入口。
+打开 `http://localhost:8000/wiki/` 选择 English 或简体中文。Windows 若无 `python3` 命令可用 `py -3`。`MDBOOK` 可指定工具路径。只检查源文档、不调用 mdBook：`python3 scripts/build-docs.py --check`。
 
-README 和官网所需图片继续放在 `doc/assets/`。英文分享图使用 `readme-hero.jpg`，中文使用 `readme-hero-zh-CN.jpg`；主题规格预览分别有中英文 SVG。Wiki 引用的规格 SVG 在自身 assets 中保留副本，规格变更时同步两处，避免把独立仓库中的链接指向已移动的资源。
+这只构建文档，不编译、测试或启动桌面/服务端。`_site/` 为重新生成目录，源文档修改保留在 `wiki/`、`doc/`。
 
-GitHub Pages 从主仓库 `doc/` 发布；不要把 Wiki checkout、本地协作资料或应用数据放入这个发布目录。
+## 部署到现有 Pages
 
-## 旧路径迁移索引
+仓库 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**，并确保 `github-pages` 环境允许 main。将修改合并/推送到 main，或手动运行 **Deploy GitHub Pages**。工作流会：
 
-| 主仓库原文件 | 现在的位置 |
-| --- | --- |
-| `doc/architecture.md` | [Architecture](https://github.com/zhaiyanqi/vclogg2/wiki/Architecture) |
-| `doc/delivery.md` | [Build-and-Release](https://github.com/zhaiyanqi/vclogg2/wiki/Build-and-Release) |
-| `doc/dynamic-log-files.md` | [Live-Logs](https://github.com/zhaiyanqi/vclogg2/wiki/Live-Logs) |
-| `doc/feature-parity.md` | [Archive-Feature-Acceptance-2026-08-31](https://github.com/zhaiyanqi/vclogg2/wiki/Archive-Feature-Acceptance-2026-08-31) |
-| `doc/filter-uuid-branch-manual-checklist.md` | [Filter-Branch-Acceptance](https://github.com/zhaiyanqi/vclogg2/wiki/Filter-Branch-Acceptance) |
-| `doc/migration-status.md` | [Implementation-Status](https://github.com/zhaiyanqi/vclogg2/wiki/Implementation-Status) |
-| `doc/row-tags.md` | [Row-Tags](https://github.com/zhaiyanqi/vclogg2/wiki/Row-Tags) |
-| `doc/search-performance.md` | [Search-Performance](https://github.com/zhaiyanqi/vclogg2/wiki/Search-Performance) |
-| `doc/ui-layout.md` | [UI-Layout](https://github.com/zhaiyanqi/vclogg2/wiki/UI-Layout) |
-| `doc/ui-polish-acceptance.md` | [UI-Acceptance](https://github.com/zhaiyanqi/vclogg2/wiki/UI-Acceptance) |
-| `doc/usage.md` | [User-Guide](https://github.com/zhaiyanqi/vclogg2/wiki/User-Guide) |
-| `doc/PERFORMANCE_DELIVERY_2026-08-31.md` | [Archive-UI-Performance-2026-08-31](https://github.com/zhaiyanqi/vclogg2/wiki/Archive-UI-Performance-2026-08-31) |
-| `doc/README.md` | [Home](https://github.com/zhaiyanqi/vclogg2/wiki/Home) |
-| `doc/README.zh-CN.md` | 主仓库根目录 `README.zh-CN.md`（保留 README） |
+1. 检出主仓库，不克隆旧 Wiki。
+2. 下载固定版本 mdBook Linux 工具并验证 SHA-256。
+3. 检查源文档、构建双语站点，将官网一起放入 `_site/`。
+4. 上传这一份产物，通过既有 Pages 环境部署。
 
-原详细状态表另保存在 [Archive-Implementation-Status](https://github.com/zhaiyanqi/vclogg2/wiki/Archive-Implementation-Status)。新增专题已纳入[首页](https://github.com/zhaiyanqi/vclogg2/wiki/Home)与侧栏。旧 Markdown 删除前先发布 Wiki；源码 Git 历史保留迁移前版本。
+文档相关 PR 也会构建检查，但没有部署权限。推送/手动部署使用 `pages: write`、`id-token: write`，不需要个人访问令牌或独立 `gh-pages` 分支。
+
+部署成功后的预期地址：
+
+- 官网：`https://zhaiyanqi.github.io/vclogg2/`
+- 语言入口：`https://zhaiyanqi.github.io/vclogg2/wiki/`
+- 英文：`https://zhaiyanqi.github.io/vclogg2/wiki/en/`
+- 中文：`https://zhaiyanqi.github.io/vclogg2/wiki/zh-CN/`
+
+官网与文档必须一起发布：第二份 Pages 部署会替换第一份产物。触发路径包含 `doc/**`、`wiki/**`、文档构建脚本和工作流本身。公开目录不存凭据或运行数据。
+
+GitHub Wiki 单独发布同一套指南。中文章节沿用原页面名，英文页加 `EN-` 前缀。更新 Wiki 时，按两份目录更新侧栏，将插图和示例日志一起提交到 Wiki 仓库。发布后从线上各打开一份中英文页面，并核对插图与样例。[GitHub Wiki](https://github.com/zhaiyanqi/vclogg2/wiki) · [历史页面](https://github.com/zhaiyanqi/vclogg2/wiki/Archive)
+
+## 内容维护
+
+行为、依赖和模块职责以当前代码为准。中英文对应页和目录同步修改；UI 编号稳定保留。历史测试结果放归档，新检查如实记录。构建发布命令与脚本一致；发布前运行源检查和完整文档构建。
+
+2026-10-11 已通过仓库 Pages API 核对，发布类型已经是 `workflow`（GitHub Actions），本次未修改远程设置。

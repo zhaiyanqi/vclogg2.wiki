@@ -1,10 +1,20 @@
 # 常见问题与排障
 
+[English](https://github.com/zhaiyanqi/vclogg2/wiki/EN-Troubleshooting) · [指南首页](https://github.com/zhaiyanqi/vclogg2/wiki/Home)
+
 ## 找不到搜索结果
 
-依次核对当前/全局/目录范围、参与文件、正则和大小写、查询中有无首尾空格、结果模式、按文件起止行以及结果数量上限。空查询不等于匹配所有文本；“仅标记”模式不显示普通查询命中。
+先用一份结果已知的文件定位问题。打开[五行示例](https://raw.githubusercontent.com/wiki/zhaiyanqi/vclogg2/examples/checkout.txt)，选择 **当前**，按 **Ctrl+F / ⌘F** 聚焦主搜索框，关闭正则，输入 `id=42` 并按 **Enter**。选择 **仅匹配**。搜索范围覆盖整份文件、结果上限为 0 时，源行号应为 **1 到 5**。
 
-输入尚未提交或搜索尚未完成时，屏幕可能仍显示上一份正式结果。无效正则也会保留旧结果。页内查找与主搜索独立，Ctrl/⌘+Shift+F 不会替你切换到目录搜索。
+| 你实际看到什么？ | 下一步查哪里 |
+| --- | --- |
+| 还是上一条查询的结果 | 看主查询框是否已经提交、是否提示正则有误。新搜索排队或运行期间可以继续读上一份结果。 |
+| 结果是空的，或者只剩几行带圆点的记录 | 切到 **仅匹配**，确认查询前后没有多余空格。空查询不会列出全文。若打开了页内查找，按 Esc 关闭，再用主搜索框提交。 |
+| 恰好只有第 2、3、4 行 | 在正文右键选 **清除搜索限制**，重新提交。[起止行对照](https://github.com/zhaiyanqi/vclogg2/wiki/Search-and-Filters#只查故障前后的几行) |
+| 每份文件都只出现最前面的几条 | 查看 **设置 → 搜索** 中的每文件命中上限。要看完整结果，把上限调为 **0**，重新提交。 |
+| 示例能查到，实际排查却缺了一份日志 | **全局** 只查参与的文件。**目录** 要核对路径、后缀和子目录选项。用两份服务样例复查，每份应有两条命中。[目录搜索练习](https://github.com/zhaiyanqi/vclogg2/wiki/Search-and-Filters#在磁盘目录里找同一笔请求) |
+
+主搜索在普通模式下把 `retry|timeout` 当作两个候选词。页内查找在普通模式下会连同竖线一起找，所以同样的文字可能没有命中。
 
 ## 日志在写入，界面没有跟随
 
@@ -19,6 +29,10 @@
 ## 快捷键不生效
 
 先离开输入框并点击目标日志区域。检查设置中的自定义绑定和冲突，核对 macOS 主修饰键、功能键与 Fn 映射。M 操作行标记，N 需要单条源行，W 切换换行。完整默认值见[快捷键](https://github.com/zhaiyanqi/vclogg2/wiki/Keyboard-Shortcuts)。
+
+## 设置没有保存
+
+查看设置窗口的错误提示，先解决无效值或快捷键冲突。有效修改会自动保存；如果写入失败，可以点 **重试**。[设置指南](https://github.com/zhaiyanqi/vclogg2/wiki/Settings)
 
 ## 新构建看起来没有变化
 
@@ -36,12 +50,24 @@
 
 核对服务地址与 `/api/v1` 兼容性、网络和会话。旧服务器缺少分支能力时写入口禁用；离线缓存只包含以前浏览过的公开页面。远程冲突需要明确处理，不应通过反复提交覆盖，见[云端过滤器](https://github.com/zhaiyanqi/vclogg2/wiki/Cloud-Filters)。
 
+## 启动、历史记录或编辑遇阻
+
+| 现象 | 可以怎么做 |
+| --- | --- |
+| Windows 启动提示数据目录错误 | 核对程序旁的 `vclogg2-data-dir.txt`。指定路径必须是可写的绝对路径。[数据目录](https://github.com/zhaiyanqi/vclogg2/wiki/Data-and-Privacy) |
+| 一条历史记录删不掉 | 检查该文件是否仍打开、已固定或有标记、注释。这些状态会保护历史记录。[历史与存储](https://github.com/zhaiyanqi/vclogg2/wiki/Settings) |
+| 编辑时拒绝保存 | 如文件已被其他程序修改，先复制要保留的改动，再重新打开磁盘上的文件。遇到编码提示，可将文字另存到新建的 UTF-8 文件。[编辑与保存](https://github.com/zhaiyanqi/vclogg2/wiki/Editing) |
+
 ## 性能与诊断材料
 
 大文件性能同时受行长、编码、命中密度、换行、磁盘与 GPU 影响。先记录文件大小/行数、编码、是否换行、搜索范围与上限、操作步骤和耗时，不使用单一历史基准推断本机结果。
 
-“设置 → 高级”可选择应用日志等级并导出有界日志。Debug UI 耗时诊断仍有告警和汇总，但当前不再采集 UI 长任务调用堆栈；Rust panic 崩溃报告有独立回溯。生成测试数据和性能启动脚本见[使用指南](https://github.com/zhaiyanqi/vclogg2/wiki/User-Guide)；历史数字见[性能档案](https://github.com/zhaiyanqi/vclogg2/wiki/Archive-UI-Performance-2026-08-31)。
+从 **设置 → 高级** 选择应用日志等级，或导出诊断日志。需要分析操作耗时，可以录制性能 trace。[录制与源码说明](https://github.com/zhaiyanqi/vclogg2/wiki/Architecture) · [历史性能记录](https://github.com/zhaiyanqi/vclogg2/wiki/Archive)
 
 ## 提交有效 Issue
 
-提供程序版本、操作系统/架构、日志规模和编码、最小复现步骤、预期/实际行为，以及已执行的检查。对敏感日志使用脱敏样本；不要附状态库、Cookie、CSRF 或签名材料。入口：[GitHub Issues](https://github.com/zhaiyanqi/vclogg2/issues)。
+写明程序版本、系统和架构、文件大小和编码、操作步骤，以及哪一步与预期不同。比如「用五行样例搜 `id=42`，范围为当前，上限为 0，已清除行限制；预期第 1–5 行，实际只有第 1 行」。请把例子中的条件和行号换成你的实际情况。附件使用脱敏样本；状态库、云端会话、Cookie、CSRF 和签名材料可能含私密信息。[提交 GitHub Issue](https://github.com/zhaiyanqi/vclogg2/issues)
+
+## 检查更新时打开了浏览器
+
+检查更新每次优先联网。失败时显示有效缓存、连接失败及上次成功检查时间，不能据此确认已是最新；无有效缓存时打开 Releases。可再次检查重试，不受旧缓存期限或退避限制。如果浏览器也无法访问，请检查网络、DNS、代理和证书配置。
